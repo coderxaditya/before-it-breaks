@@ -13,7 +13,7 @@ import {
 } from '@xyflow/react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import type { ImpactResult, Risk } from '@bib/engine';
 import type { GraphResponse } from '../api.js';
 import { DOMAIN_COLOR, RISK_COLOR, STRENGTH_DASH } from '../ui/style.js';
@@ -30,6 +30,8 @@ interface ComponentNodeData extends Record<string, unknown> {
   depth: number;
   focused: boolean;
   runKey: number;
+  /** Layout direction: handles sit on the sides impact enters and leaves. */
+  vertical: boolean;
 }
 
 type ComponentNode = Node<ComponentNodeData, 'component'>;
@@ -62,7 +64,7 @@ const ComponentNodeView = memo(function ComponentNodeView({ data }: NodeProps<Co
       className="flex items-stretch overflow-hidden rounded-md border bg-white text-left"
       title={`${data.id} ${data.name} (${data.domain})`}
     >
-      <Handle type="target" position={Position.Left} />
+      <Handle type="target" position={data.vertical ? Position.Top : Position.Left} />
       <span
         className="w-1.5 shrink-0"
         style={{ background: DOMAIN_COLOR[data.domain] ?? '#94a3b8' }}
@@ -84,7 +86,7 @@ const ComponentNodeView = memo(function ComponentNodeView({ data }: NodeProps<Co
         </span>
         <span className="truncate text-[11px] text-slate-500">{data.name}</span>
       </span>
-      <Handle type="source" position={Position.Right} />
+      <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} />
     </motion.div>
   );
 });
@@ -94,18 +96,25 @@ const nodeTypes = { component: ComponentNodeView };
 /** After each simulation, zoom to the changed component and everything it exposes. */
 function FitToBlastRadius({ ids, runKey }: { ids: string[]; runKey: number }) {
   const { fitView } = useReactFlow();
-  // A string key keeps the effect from re-running on every render (ids is a new array each time).
-  const key = `${runKey}:${ids.join(',')}`;
+  // Ids live in a ref (they may contain any character); the effect re-runs only when the run
+  // or the set of nodes changes, not on every render.
+  const idsRef = useRef(ids);
+  idsRef.current = ids;
+  const key = `${String(runKey)}|${String(ids.length)}|${ids[0] ?? ''}`;
   useEffect(() => {
-    void fitView({
-      nodes: key
-        .split(':')[1]
-        ?.split(',')
-        .map((id) => ({ id })),
-      duration: 600,
-      padding: 0.25,
-      maxZoom: 1.2,
-    });
+    // Wait a frame so freshly highlighted nodes are measured before fitting to them.
+    const timer = setTimeout(() => {
+      void fitView({
+        nodes: idsRef.current.map((id) => ({ id })),
+        duration: 600,
+        // React Flow 13 reads a bare number as pixels; a percentage keeps a margin at any size.
+        padding: '8%',
+        maxZoom: 1.2,
+      });
+    }, 60);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [key, fitView]);
   return null;
 }
@@ -147,8 +156,8 @@ export function GraphView({
   );
 
   const nodes = useMemo<ComponentNode[]>(() => {
-    const positions = layout.data;
-    if (positions === undefined) return [];
+    if (layout.data === undefined) return [];
+    const { positions, direction } = layout.data;
     return graph.components.map((c) => {
       const result = byId.get(c.id);
       const status: Status =
@@ -172,6 +181,7 @@ export function GraphView({
           depth: result?.depth ?? 0,
           focused: focusedId === c.id,
           runKey,
+          vertical: direction === 'DOWN',
         },
       };
     });
@@ -213,11 +223,11 @@ export function GraphView({
       nodesDraggable={false}
       nodesConnectable={false}
       fitView
+      fitViewOptions={{ padding: '4%' }}
       minZoom={0.15}
       onNodeClick={(_event, node) => {
         onSelect(node.id);
       }}
-      proOptions={{ hideAttribution: true }}
       forceColorMode="light"
     >
       {rootIds.length > 0 && results !== null && (

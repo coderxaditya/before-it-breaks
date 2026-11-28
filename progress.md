@@ -28,6 +28,14 @@
 
 ## Log
 
+### 2026-11-29 00:40 IST: Imported-graph view fixes (Aditya's screenshots)
+
+- Problems: no practice-change picker on imported graphs; imported graph unreadably small (a 9-level import chain laid out left-to-right is ~2,100 px wide); zoom-to-fit cut off nodes; duplicate React keys in the review; favicon 404.
+- Root causes: practice changes exist only in the workbook; fixed left-to-right layout; the Simulator grid grew taller than the window with the left panel, so the graph pane extended below the screen; React Flow 13 reads a numeric fitView padding as pixels (0.2 → 0 px); the same import statement could be cited twice.
+- Fixed: engine `suggestChanges` (riskiest changes by blast radius) shown as "Or try one of the riskiest changes"; layout computed in both directions, closest to the pane's shape wins, handles follow; grid locked to the viewport with scrolling side panels; percentage padding and a one-frame delay before fitting; imports deduplicated per statement; favicon; React Flow attribution shown again.
+- Verified on the real PitchkastDashboard repo (17 modules, 64 imports) and CH013/CH036/CH010: every highlighted node inside the pane.
+- Tests: 166 Vitest ✓ (engine 93), 14 Playwright ✓ (new: suggestions + blast radius fits on screen).
+
 ### 2026-11-28 19:10 IST: Real-repo import fixes (Aditya's screenshots)
 
 - Problems seen: Scan button disabled until a file was picked and the file input looked like plain text; a real repo zip hit the 20 MB cap; the import was lost on tab switch.

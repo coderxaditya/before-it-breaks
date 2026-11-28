@@ -27,7 +27,7 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 **Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.22 ms** total. On synthetic graphs: 500 nodes / 1,500 edges in 6 ms per change, 2,000 nodes / 6,000 edges in **33 ms**. The search frontier is a binary heap, so a change costs O(E log E); before that change, re-sorting the frontier at every step took 1.5 s at 2,000 nodes.
 
-**Tests:** 163 Vitest tests (engine 90, data 19, API 31, discovery 23) plus 13 Playwright browser flows. Typecheck and lint run with zero warnings.
+**Tests:** 166 Vitest tests (engine 93, data 19, API 31, discovery 23) plus 14 Playwright browser flows. Typecheck and lint run with zero warnings.
 
 ## Normal scenarios
 

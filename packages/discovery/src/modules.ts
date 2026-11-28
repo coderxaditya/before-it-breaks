@@ -166,7 +166,7 @@ export function discoverModules(files: RepoFiles): ModuleGraph {
   const modules = new Map<string, { files: number }>();
   const edges = new Map<
     string,
-    { from: string; to: string; lazy: boolean; sources: string[]; count: number }
+    { from: string; to: string; lazy: boolean; seen: Set<string>; sources: string[]; count: number }
   >();
   const externals = new Map<string, { type: Component['type']; domain: Component['domain'] }>();
 
@@ -194,7 +194,17 @@ export function discoverModules(files: RepoFiles): ModuleGraph {
         }
         if (target === null || target === mod) continue;
         const key = `${mod}|${target}`;
-        const e = edges.get(key) ?? { from: mod, to: target, lazy: true, sources: [], count: 0 };
+        const e = edges.get(key) ?? {
+          from: mod,
+          to: target,
+          lazy: true,
+          seen: new Set<string>(),
+          sources: [],
+          count: 0,
+        };
+        // The same statement can match more than one pattern: count it and cite it once.
+        if (e.seen.has(where)) continue;
+        e.seen.add(where);
         e.lazy &&= lazy;
         e.count += 1;
         if (e.sources.length < 3) e.sources.push(where);

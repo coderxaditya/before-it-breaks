@@ -7,6 +7,7 @@ import {
   pairKey,
   planChange,
   prioritize,
+  suggestChanges,
   type ChangeType,
   type Dataset,
 } from '@bib/engine';
@@ -60,7 +61,8 @@ export function localSource(name: string, dataset: Dataset): GraphSource {
         edgeRisk: edgeRisk(d),
         telemetry: engineGraph.telemetryByEdge.get(pairKey(d.consumerId, d.providerId)) ?? null,
       })),
-      changes: [],
+      // No practice changes for an imported codebase: offer its riskiest changes instead.
+      changes: suggestChanges(engineGraph),
       rules: dataset.rules,
       changeTypes: [...CHANGE_TYPES],
     },

@@ -479,8 +479,8 @@ function Review({
                           {(sources[d.id] ?? []).length} source(s)
                         </summary>
                         <ul className="mt-1 space-y-0.5 font-mono text-[11px] break-all">
-                          {(sources[d.id] ?? []).map((src) => (
-                            <li key={src}>{src}</li>
+                          {(sources[d.id] ?? []).map((src, i) => (
+                            <li key={`${String(i)}:${src}`}>{src}</li>
                           ))}
                         </ul>
                       </details>

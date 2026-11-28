@@ -118,3 +118,44 @@ test('a file that is neither zip nor JSON gets a clear message', async ({ page }
   });
   await expect(page.getByRole('alert')).toContainText('notes.txt is not a .zip file');
 });
+
+test('an imported graph offers its riskiest changes, and the blast radius fits on screen', async ({
+  page,
+}) => {
+  await page.goto('/?tab=import');
+  await page.getByRole('button', { name: 'Try the sample shop repo' }).click();
+  await page.getByRole('button', { name: 'Analyze this graph' }).click();
+
+  const picker = page.getByLabel('Or try one of the riskiest changes');
+  // users-db backs auth, which gateway and payments call on every request: taking it down
+  // exposes the most components (6), more than kafka (4).
+  await expect(picker.locator('option').nth(1)).toHaveText(
+    'users-db · Unavailable · exposes 6 (4 High)',
+  );
+  await picker.selectOption({ index: 1 });
+  await expect(page.getByText(/^Unavailable on users-db/)).toBeVisible();
+
+  // After the zoom-to-fit, every highlighted node is inside the graph pane.
+  await page.waitForTimeout(1500);
+  const pane = await page.locator('.react-flow').boundingBox();
+  if (pane === null) throw new Error('graph pane not rendered');
+  const highlighted = page
+    .locator('.react-flow__node')
+    .filter({ hasText: /HIGH|DEGRADED|UNCERTAIN|CHANGE/ });
+  const count = await highlighted.count();
+  expect(count).toBe(7); // users-db + 6 exposed
+  let outside = 0;
+  for (let i = 0; i < count; i += 1) {
+    const box = await highlighted.nth(i).boundingBox();
+    if (
+      box === null ||
+      box.y < pane.y ||
+      box.y + box.height > pane.y + pane.height ||
+      box.x < pane.x ||
+      box.x + box.width > pane.x + pane.width
+    ) {
+      outside += 1;
+    }
+  }
+  expect(outside).toBe(0);
+});

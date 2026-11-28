@@ -31,3 +31,4 @@ export {
   type ReleaseChange,
   type ReleaseImpact,
 } from './release.js';
+export { suggestChanges, type SuggestedChange } from './suggest.js';

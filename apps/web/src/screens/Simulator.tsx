@@ -98,8 +98,8 @@ export function Simulator({ source }: { source: GraphSource }) {
   }, [graph.components]);
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_1fr_420px]">
-      <aside className="space-y-4 border-b border-slate-200 bg-white p-4 lg:border-r lg:border-b-0">
+    <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_1fr_420px] lg:grid-rows-[minmax(0,1fr)]">
+      <aside className="space-y-4 border-b border-slate-200 bg-white p-4 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-b-0">
         <form
           className="space-y-3"
           onSubmit={(e) => {
@@ -152,7 +152,7 @@ export function Simulator({ source }: { source: GraphSource }) {
         </form>
         {graph.changes.length > 0 && (
           <label className="block text-xs font-medium text-slate-600">
-            Or load a practice change
+            {source.imported ? 'Or try one of the riskiest changes' : 'Or load a practice change'}
             <select
               className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
               value=""
@@ -167,7 +167,9 @@ export function Simulator({ source }: { source: GraphSource }) {
               <option value="">Choose…</option>
               {graph.changes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.id} · {c.componentId} · {c.changeType}
+                  {source.imported
+                    ? (c.description ?? `${c.componentId} · ${c.changeType}`)
+                    : `${c.id} · ${c.componentId} · ${c.changeType}`}
                 </option>
               ))}
             </select>
@@ -187,7 +189,7 @@ export function Simulator({ source }: { source: GraphSource }) {
         </p>
       </aside>
 
-      <section className="relative min-h-[420px] border-b border-slate-200 lg:border-b-0">
+      <section className="relative min-h-[420px] border-b border-slate-200 lg:min-h-0 lg:border-b-0">
         <div className="absolute top-3 right-3 z-10 flex rounded-md border border-slate-300 bg-white text-xs shadow-sm">
           {(
             [
