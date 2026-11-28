@@ -103,6 +103,8 @@ export interface AppOptions {
   verifyToken?: VerifyToken;
   /** Bundled sample repository zip, served by POST /api/discover/sample for one-click demos. */
   sampleRepoZip?: Uint8Array;
+  /** Browser origins allowed to call the API cross-origin (web app hosted elsewhere). */
+  corsOrigins?: string[];
 }
 
 /** Builds the HTTP app around one dataset. No listen() here, so tests drive it in-process. */
@@ -112,7 +114,29 @@ export function createApp(dataset: Dataset, options: AppOptions = {}): express.E
   const app = express();
 
   app.disable('x-powered-by');
-  app.use(helmet());
+  // The web app may be hosted on another origin (Vercel web + Render API). Allow only the exact
+  // origins configured; auth is a Bearer header, not cookies, so credentials are not enabled.
+  const corsOrigins = new Set(options.corsOrigins ?? []);
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: corsOrigins.size > 0 ? 'cross-origin' : 'same-origin' },
+    }),
+  );
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin !== undefined && corsOrigins.has(origin)) {
+      res.vary('Origin');
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type');
+      res.setHeader('Access-Control-Max-Age', '600');
+      if (req.method === 'OPTIONS') {
+        res.status(204).end();
+        return;
+      }
+    }
+    next();
+  });
   app.use(express.json({ limit: '256kb' }));
   app.use(
     express.raw({

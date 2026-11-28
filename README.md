@@ -99,6 +99,16 @@ One Vercel project, two services (`vercel.json`): `web` (the Vite app, served at
 
 Hosting limits (Vercel Hobby): request bodies up to 4.5 MB (benchmark files and slimmed repository zips are usually far smaller; the app says so if one is not). Changing an env var needs a redeploy, because the web build embeds the public Supabase settings.
 
+### Alternative: API on Render, web on Vercel
+
+`render.yaml` is a Render Blueprint for the API alone (a long-running Node server, `pnpm --filter @bib/api start`, health check `/api/health`). The web app calls it through `VITE_API_URL`; the API accepts the browser calls only from origins listed in `CORS_ORIGINS`.
+
+1. Render → **New → Blueprint** → pick the repo. Fill in `CORS_ORIGINS` = `https://<project>.vercel.app` (exact origin, no trailing slash; comma-separate several), and either both Supabase keys or `AUTH_DISABLED` = `true`. Leave unused ones empty.
+2. Wait for **Live**, then open `https://<api>.onrender.com/api/health`.
+3. Vercel → Settings → Environment Variables: `VITE_API_URL` = `https://<api>.onrender.com`, then **redeploy** (Vite embeds it at build time).
+
+Render's free plan sleeps after 15 idle minutes; the first request after that can take up to a minute (the app says so if it times out). Open `/api/health` a minute before a demo.
+
 ## Interface
 
 The web app follows the team's design brief (`New_UI/`): graphite type on a white canvas, DM Sans display headings, capsule buttons and pill fields, 24px cards, violet reserved for links and selected states, flat pastel panels (gold, lavender, mist, apricot) and graphite bands for the FAQ and footer. Tokens live in `apps/web/src/index.css` (`@theme`), with small component classes (`btn-primary`, `btn-secondary`, `field`, `card`, `chip`). Risk keeps its meaning: High red, Degraded gold, Uncertain violet; result banners use graphite for High and the pastel panels otherwise. **Dark mode:** the sun/moon button in the header (and on the login screen) switches themes. It follows the system setting until you choose, remembers the choice, and is applied before the app loads, so there is no flash. Dark mode redefines the same tokens under `html[data-theme='dark']`: the graphite scale inverts, the pastel panels become dark tints, violet and the risk colours brighten, and the FAQ/footer bands stay dark. A plain visit opens **Home** (hero with a quick-simulate field, a card per tool, the rules, FAQ); deep links (`?component=`, `?release=`, `?tab=`) open the right screen directly.

@@ -15,7 +15,11 @@ const verifyToken =
 const samplePath = resolve(import.meta.dirname, '../../../data/samples/shop-microservices.zip');
 const sampleRepoZip = existsSync(samplePath) ? new Uint8Array(readFileSync(samplePath)) : undefined;
 
-const server = createApp(dataset, { verifyToken, sampleRepoZip }).listen(config.port, () => {
+const server = createApp(dataset, {
+  verifyToken,
+  sampleRepoZip,
+  corsOrigins: config.corsOrigins,
+}).listen(config.port, () => {
   console.log(
     `API listening on http://localhost:${config.port} (${dataset.components.length} components, ` +
       `login ${verifyToken === undefined ? 'DISABLED' : 'via Supabase'})`,

@@ -12,6 +12,8 @@ const configSchema = z
     AUTH_DISABLED: z.enum(['true', 'false']).default('false'),
     SUPABASE_URL: z.url().optional(),
     SUPABASE_ANON_KEY: z.string().min(1).optional(),
+    /** Comma-separated origins allowed to call the API from a browser (a separately hosted web app). */
+    CORS_ORIGINS: z.string().default(''),
   })
   .refine(
     (c) =>
@@ -27,6 +29,8 @@ export interface Config {
   port: number;
   /** null when login is disabled. */
   supabase: { url: string; anonKey: string } | null;
+  /** Exact origins (scheme://host[:port]) allowed cross-origin; empty = same origin only. */
+  corsOrigins: string[];
 }
 
 /** Reads and validates the environment; the server refuses to start on an invalid config. */
@@ -47,5 +51,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       c.SUPABASE_ANON_KEY === undefined
         ? null
         : { url: c.SUPABASE_URL, anonKey: c.SUPABASE_ANON_KEY },
+    corsOrigins: c.CORS_ORIGINS.split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter((o) => o !== ''),
   };
 }

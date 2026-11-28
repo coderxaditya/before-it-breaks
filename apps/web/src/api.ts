@@ -91,12 +91,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Where the API lives. Empty (the default) means same origin: the Vite proxy locally, or the
+ * Vercel api service. Set VITE_API_URL at build time to use a separately hosted API (Render).
+ */
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
+
 /** fetch with the signed-in user's Supabase access token, when login is enabled. */
 async function authedFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const token = await accessToken();
   const headers = new Headers(init.headers);
   if (token !== null) headers.set('authorization', `Bearer ${token}`);
-  return fetch(path, { ...init, headers });
+  return fetch(`${API_BASE}${path}`, { ...init, headers });
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -104,7 +110,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await authedFetch(path, init);
   } catch {
-    throw new ApiError(0, 'The API is not reachable. Is `pnpm dev` running?', []);
+    throw new ApiError(
+      0,
+      API_BASE === ''
+        ? 'The API is not reachable. Is `pnpm dev` running?'
+        : 'The API is not reachable. A sleeping free-tier server can take up to a minute to wake: try again shortly.',
+      [],
+    );
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as {
@@ -116,7 +128,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       res.status,
       body.title ??
         (res.status === 413
-          ? 'The upload is larger than the server accepts (4.5 MB when hosted).'
+          ? 'The upload is larger than the server accepts.'
           : `Request failed (${res.status})`),
       body.problems ?? (body.detail === undefined ? [] : [body.detail]),
     );

@@ -1,0 +1,25 @@
+# Render Blueprint for the API only (the web app stays on Vercel and calls it via VITE_API_URL).
+# Render → New → Blueprint → pick this repo. It asks for the env vars marked sync: false.
+services:
+  - type: web
+    name: before-it-breaks-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npx --yes pnpm@12.3.4 install --frozen-lockfile
+    startCommand: npx --yes pnpm@12.3.4 --filter @bib/api start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      # Exact web origin(s), comma-separated, no trailing slash: https://<project>.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Either both Supabase keys (login on) or AUTH_DISABLED=true.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: AUTH_DISABLED
+        sync: false

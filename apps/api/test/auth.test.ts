@@ -78,6 +78,7 @@ describe('loadConfig', () => {
     expect(config).toEqual({
       port: 4000,
       supabase: { url: 'https://x.supabase.co', anonKey: 'anon' },
+      corsOrigins: [],
     });
   });
 });
