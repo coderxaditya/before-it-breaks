@@ -216,6 +216,7 @@ export function GraphView({ graph, rootId, results, focusedId, runKey, onSelect 
       <Background gap={24} color="#e2e8f0" />
       <Controls showInteractive={false} />
       <MiniMap
+        className="!hidden lg:!block"
         pannable
         zoomable
         nodeColor={(n) => {

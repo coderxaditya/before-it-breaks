@@ -4,7 +4,7 @@
 
 - **Phase:** P0–P5 complete. P6 deferred by Aditya (2026-11-28): revisit only with a Gemini key and spare hours.
 - **Practice-set score:** no official key is released. Engine vs independent reference tracer: **36/36 changes identical (90 pairs, 20 empty)**, so self-consistency F1 = 1.00. Hand traces 6/6 match `docs/evaluation.md`.
-- **Works now:** everything in the demo script (`docs/checkpoint-2.md`). `pnpm dev` + `pnpm dev:web`; `pnpm analyze`; 112 Vitest + 4 Playwright pass; typecheck, lint, format clean.
+- **Works now:** everything in the demo script (`docs/checkpoint-2.md`). `pnpm dev` + `pnpm dev:web`; `pnpm analyze`; 114 Vitest + 4 Playwright pass; typecheck, lint, format clean.
 - **Blockers:** none. Waiting on the organisers: rule readings, checkpoint times, submission deadline.
 - **Next 3 tasks:** Aditya asks the organisers the rule questions and logistics → flip any corrected setting and re-run tests → rehearse the demo
 
@@ -28,10 +28,17 @@
 
 ## Log
 
+### 2026-11-28 14:05 IST: Hardening after push
+
+- Engine frontier is now a binary heap (`packages/engine/src/heap.ts`): 2,000-node graph 1,496 ms → 33 ms per change; all 36 practice changes still identical to the reference tracer.
+- GitHub Actions CI (`.github/workflows/ci.yml`): format, typecheck, lint, test, web build on every push to main.
+- Phone width (390 px) verified with Playwright: no page-level horizontal scroll; minimap hidden below desktop width.
+- Tests: 114 Vitest ✓, 4 Playwright ✓.
+
 ### 2026-11-28 13:25 IST: P5 hardening + docs complete
 
 - Done: Playwright E2E (simulate, empty result, benchmark upload + CSV export, bad file); accessible view toggle; `pnpm samples` (hand-traced key → F1 1.000; messy CSV exercising every failure path); README (quick start, benchmark mode, method, disclosure); `docs/evaluation.md` (metrics, normal/failure scenarios, limitations, measured speed); `docs/checkpoint-2.md` (demo script).
-- Tests: 112 Vitest ✓, 4 Playwright ✓.
+- Tests: 114 Vitest ✓, 4 Playwright ✓.
 
 ### 2026-11-28 13:05 IST: P3 web + P4 innovation complete
 

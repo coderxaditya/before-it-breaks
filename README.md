@@ -33,7 +33,7 @@ Deep link to a simulation: `http://localhost:5173/?component=S034&change=Unavail
 ### Checks
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test   # 112 Vitest tests (engine, data, API)
+pnpm typecheck && pnpm lint && pnpm test   # 114 Vitest tests (engine, data, API)
 pnpm e2e                                    # 4 Playwright flows in the installed Chrome
 pnpm format:check
 ```

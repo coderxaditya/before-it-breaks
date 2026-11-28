@@ -25,9 +25,9 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 **Scoring we implement** (`packages/engine/src/score.ts`): precision, recall and F1 = 2PR/(P+R) over (component, risk) pairs, with an empty prediction against an empty key scoring 1. We report it pooled over all pairs (micro), averaged per change (macro), and on components only (a diagnostic that separates "wrong set" from "wrong label").
 
-**Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.27 ms** total. A synthetic graph of 500 nodes and 1,500 edges takes 74 ms per change; 2,000 nodes and 6,000 edges take 1.5 s (see Limitations).
+**Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.22 ms** total. On synthetic graphs: 500 nodes / 1,500 edges in 6 ms per change, 2,000 nodes / 6,000 edges in **33 ms**. The search frontier is a binary heap, so a change costs O(E log E); before that change, re-sorting the frontier at every step took 1.5 s at 2,000 nodes.
 
-**Tests:** 112 Vitest tests (engine 81, data 16, API 15) plus 4 Playwright browser flows. Typecheck and lint run with zero warnings.
+**Tests:** 114 Vitest tests (engine 83, data 16, API 15) plus 4 Playwright browser flows. Typecheck and lint run with zero warnings.
 
 ## Normal scenarios
 
@@ -61,7 +61,7 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 - **No answer key before evaluation.** Agreement with the reference tracer proves the code matches _our reading_ of the rules, not that the reading is the jury's.
 - **Telemetry is evidence only.** No rule uses it, so it never changes a label. It flags 33 Uncertain edges that do carry traffic, but it doesn't upgrade them.
 - **Simulation, not prediction (R6).** Labels describe exposure through declared dependencies of synthetic data, not real outage likelihood.
-- **Scale.** The search re-sorts its frontier at every step (simple to read and fully deterministic). That's fine up to a few hundred nodes; at 2,000 nodes a change takes about 1.5 s. A binary heap keyed on (risk, depth, path) would make it O(E log E) without changing results.
+- **Scale.** Fine for thousands of nodes (33 ms at 2,000). Each candidate copies its path (a short array), so very deep graphs would use more memory than storing parent pointers would.
 - **Alternate paths** are capped at 3 per component and only include paths found before the component was settled.
 
 ## Hand-traced practice changes

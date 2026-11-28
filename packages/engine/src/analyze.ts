@@ -1,3 +1,4 @@
+import { MinHeap } from './heap.js';
 import { pairKey, type EdgeTelemetry, type Graph } from './graph.js';
 import type { ChangeRequest, ContractType, Dependency, Evidence, Risk, Strength } from './model.js';
 import {
@@ -97,7 +98,7 @@ export function analyzeChange(
   const maxAlternates = options.maxAlternatePaths ?? 3;
 
   const settled = new Map<string, { best: Candidate; alternates: Candidate[] }>();
-  const frontier: Candidate[] = [];
+  const frontier = new MinHeap<Candidate>(compareCandidates);
 
   for (const edge of graph.consumersOf.get(root) ?? []) {
     if (edge.consumerId === root) continue;
@@ -109,11 +110,7 @@ export function analyzeChange(
     });
   }
 
-  while (frontier.length > 0) {
-    frontier.sort(compareCandidates);
-    const candidate = frontier.shift();
-    if (candidate === undefined) break;
-
+  for (let candidate = frontier.pop(); candidate !== undefined; candidate = frontier.pop()) {
     const existing = settled.get(candidate.node);
     if (existing !== undefined) {
       if (candidate.risk === existing.best.risk && existing.alternates.length < maxAlternates) {

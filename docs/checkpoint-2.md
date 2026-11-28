@@ -22,7 +22,7 @@ The engine is shared by three front ends: CLI (`pnpm analyze`), API (Express) an
 
 ## Testing
 
-112 Vitest tests (rules, traversal, cycles, hand traces, a 36-change differential test against an independent Python tracer, the scorer, parsing and export, and the API with Supertest) plus 4 Playwright browser flows. See `docs/evaluation.md`.
+114 Vitest tests (rules, traversal, cycles, hand traces, a 36-change differential test against an independent Python tracer, the scorer, parsing and export, and the API with Supertest) plus 4 Playwright browser flows. See `docs/evaluation.md`.
 
 ## Contribution
 
