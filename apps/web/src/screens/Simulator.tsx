@@ -6,7 +6,7 @@ import type { GraphSource } from '../graphSource.js';
 import { ReleaseBuilder, ReleasePanel, releaseFromUrl } from './Release.js';
 import { GraphView } from '../graph/GraphView.js';
 import { ErrorBox, RiskBadge } from '../ui/RiskBadge.js';
-import { RISK_MEANING } from '../ui/style.js';
+import { RISK_BANNER, RISK_MEANING } from '../ui/style.js';
 
 export interface Submitted {
   componentId: string;
@@ -99,7 +99,7 @@ export function Simulator({ source }: { source: GraphSource }) {
 
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_1fr_420px] lg:grid-rows-[minmax(0,1fr)]">
-      <aside className="space-y-4 border-b border-slate-200 bg-white p-4 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-b-0">
+      <aside className="space-y-4 border-b border-graphite-100 bg-white p-4 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-b-0">
         <form
           className="space-y-3"
           onSubmit={(e) => {
@@ -107,12 +107,12 @@ export function Simulator({ source }: { source: GraphSource }) {
             simulate({ componentId, changeType });
           }}
         >
-          <h2 className="text-sm font-semibold text-slate-900">Propose a change</h2>
-          <label className="block text-xs font-medium text-slate-600">
+          <h2 className="text-lg font-semibold text-graphite-1000">Propose a change</h2>
+          <label className="block text-xs font-medium text-graphite-800">
             Component
             <select
               aria-label="Changed component"
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+              className="field mt-1"
               value={componentId}
               onChange={(e) => {
                 setComponentId(e.target.value);
@@ -129,10 +129,10 @@ export function Simulator({ source }: { source: GraphSource }) {
               ))}
             </select>
           </label>
-          <label className="block text-xs font-medium text-slate-600">
+          <label className="block text-xs font-medium text-graphite-800">
             Change type
             <select
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+              className="field mt-1"
               value={changeType}
               onChange={(e) => {
                 setChangeType(e.target.value as ChangeType);
@@ -143,18 +143,15 @@ export function Simulator({ source }: { source: GraphSource }) {
               ))}
             </select>
           </label>
-          <button
-            type="submit"
-            className="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700"
-          >
+          <button type="submit" className="btn-primary w-full">
             Simulate impact
           </button>
         </form>
         {graph.changes.length > 0 && (
-          <label className="block text-xs font-medium text-slate-600">
+          <label className="block text-xs font-medium text-graphite-800">
             {source.imported ? 'Or try one of the riskiest changes' : 'Or load a practice change'}
             <select
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+              className="field mt-1"
               value=""
               onChange={(e) => {
                 const change = graph.changes.find((c) => c.id === e.target.value);
@@ -184,13 +181,13 @@ export function Simulator({ source }: { source: GraphSource }) {
         />
 
         <Legend />
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-graphite-600">
           Tip: click any node in the graph to select it as the changed component.
         </p>
       </aside>
 
-      <section className="relative min-h-[420px] border-b border-slate-200 lg:min-h-0 lg:border-b-0">
-        <div className="absolute top-3 right-3 z-10 flex rounded-md border border-slate-300 bg-white text-xs shadow-sm">
+      <section className="relative min-h-[420px] border-b border-graphite-100 bg-graphite-50 lg:min-h-0 lg:border-b-0">
+        <div className="absolute top-4 right-4 z-10 flex rounded-pills border border-graphite-200 bg-white p-1 text-xs shadow-field">
           {(
             [
               ['graph', 'Graph'],
@@ -204,7 +201,7 @@ export function Simulator({ source }: { source: GraphSource }) {
               onClick={() => {
                 setView(v);
               }}
-              className={`px-3 py-1.5 ${view === v ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
+              className={`rounded-pills px-3 py-1 ${view === v ? 'bg-graphite-1000 text-white' : 'text-graphite-800'}`}
             >
               {label}
             </button>
@@ -228,14 +225,14 @@ export function Simulator({ source }: { source: GraphSource }) {
         )}
       </section>
 
-      <aside className="min-h-0 overflow-y-auto bg-white p-4 lg:border-l lg:border-slate-200">
+      <aside className="min-h-0 overflow-y-auto bg-white p-4 lg:border-l lg:border-graphite-100">
         {submitted === null && releaseRun === null && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-graphite-600">
             Pick a component and a change type, then simulate.
           </p>
         )}
         {(query.isFetching || releaseQuery.isFetching) && (
-          <p className="text-sm text-slate-500">Analysing…</p>
+          <p className="text-sm text-graphite-600">Analysing…</p>
         )}
         {[query.error, releaseQuery.error].map(
           (error) =>
@@ -279,8 +276,8 @@ function scopeLabel(r: ImpactResult): string {
 
 function Legend() {
   return (
-    <div className="space-y-2 rounded-md border border-slate-200 p-3 text-xs text-slate-600">
-      <p className="font-semibold text-slate-800">Legend</p>
+    <div className="space-y-2 rounded-2xl border border-graphite-100 p-4 text-xs text-graphite-800">
+      <p className="font-semibold text-graphite-900">Legend</p>
       <p>Arrows show impact: provider → consumer (the consumer depends on the provider).</p>
       <p>
         Edge colour = that edge&apos;s own risk (R4). Node badge = path risk, the weakest edge on
@@ -288,14 +285,14 @@ function Legend() {
       </p>
       <ul className="space-y-1">
         <li>
-          <span className="inline-block w-8 border-t-2 border-slate-500 align-middle" /> Hard
+          <span className="inline-block w-8 border-t-2 border-graphite-600 align-middle" /> Hard
         </li>
         <li>
-          <span className="inline-block w-8 border-t-2 border-dashed border-slate-500 align-middle" />{' '}
+          <span className="inline-block w-8 border-t-2 border-dashed border-graphite-600 align-middle" />{' '}
           Soft
         </li>
         <li>
-          <span className="inline-block w-8 border-t-2 border-dotted border-slate-500 align-middle" />{' '}
+          <span className="inline-block w-8 border-t-2 border-dotted border-graphite-600 align-middle" />{' '}
           Unknown
         </li>
       </ul>
@@ -332,18 +329,8 @@ function ResultsPanel({
 
   return (
     <div className="space-y-4">
-      <div
-        className={`rounded-md p-3 text-sm ${
-          worst === 'High'
-            ? 'bg-red-600 text-white'
-            : worst === 'Degraded'
-              ? 'bg-amber-500 text-white'
-              : worst === 'Uncertain'
-                ? 'bg-violet-600 text-white'
-                : 'bg-emerald-600 text-white'
-        }`}
-      >
-        <p className="font-semibold">
+      <div className={`rounded-cards p-5 text-sm ${RISK_BANNER[worst ?? 'None']}`}>
+        <p className="font-display text-lg leading-snug font-semibold">
           {submitted.changeType} on {submitted.componentId}{' '}
           {root === undefined ? '' : `(${root.name})`}
         </p>
@@ -362,11 +349,11 @@ function ResultsPanel({
       {plan !== null && <PlanSection plan={plan} onFocus={onFocus} />}
 
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-900">Exposed components</h3>
+        <h3 className="text-base font-semibold text-graphite-1000">Exposed components</h3>
         {results.length > 0 && (
           <button
             type="button"
-            className="text-xs text-slate-600 underline"
+            className="text-xs text-graphite-800 underline"
             onClick={() => {
               downloadJson(
                 { change: submitted, results, plan },
@@ -390,28 +377,28 @@ function ResultsPanel({
                 onClick={() => {
                   onFocus(r.componentId);
                 }}
-                className={`w-full rounded-md border p-3 text-left text-sm ${
+                className={`w-full rounded-2xl border p-4 text-left text-sm transition-colors ${
                   focusedId === r.componentId
-                    ? 'border-slate-900 bg-slate-50'
-                    : 'border-slate-200 hover:border-slate-400'
+                    ? 'border-graphite-1000 bg-graphite-50'
+                    : 'border-graphite-100 hover:border-graphite-300'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <RiskBadge risk={r.risk} />
                   <span className="font-mono text-xs font-semibold">{r.componentId}</span>
-                  <span className="truncate text-slate-600">{c?.name}</span>
-                  <span className="ml-auto text-xs text-slate-500">{scopeLabel(r)}</span>
+                  <span className="truncate text-graphite-800">{c?.name}</span>
+                  <span className="ml-auto text-xs text-graphite-600">{scopeLabel(r)}</span>
                 </div>
-                <p className="mt-1.5 font-mono text-xs text-slate-700">{r.path.join(' → ')}</p>
+                <p className="mt-1.5 font-mono text-xs text-graphite-800">{r.path.join(' → ')}</p>
                 {focusedId === r.componentId && (
-                  <div className="mt-2 space-y-1 text-xs text-slate-600">
+                  <div className="mt-2 space-y-1 text-xs text-graphite-800">
                     <ul className="list-disc space-y-0.5 pl-4">
                       {r.reasons.map((reason) => (
                         <li key={reason}>{reason}</li>
                       ))}
                     </ul>
                     <table className="mt-2 w-full text-left [&_td]:pr-3 [&_th]:pr-3">
-                      <thead className="text-slate-400">
+                      <thead className="text-graphite-300">
                         <tr>
                           <th className="font-normal">edge</th>
                           <th className="font-normal">contract</th>
@@ -445,7 +432,7 @@ function ResultsPanel({
                   </div>
                 )}
                 {focusedId !== r.componentId && calls > 0 && (
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-graphite-300">
                     {calls.toLocaleString()} observed calls on this path
                   </p>
                 )}
@@ -454,7 +441,7 @@ function ResultsPanel({
           );
         })}
       </ol>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-graphite-600">
         Simulated risk exposure from declared dependencies (rule R6). This is not a prediction of
         real outages.
       </p>
@@ -463,25 +450,25 @@ function ResultsPanel({
 }
 
 const PRIORITY_STYLE: Record<ChangePlan['actions'][number]['priority'], string> = {
-  must: 'bg-slate-900 text-white',
-  should: 'bg-slate-200 text-slate-800',
-  verify: 'bg-violet-100 text-violet-800',
+  must: 'bg-graphite-1000 text-white',
+  should: 'bg-graphite-100 text-graphite-900',
+  verify: 'bg-chrome-lavender text-violet',
 };
 
 /** Deterministic test & mitigation plan (engine rules M0–M7); never changes a label. */
 function PlanSection({ plan, onFocus }: { plan: ChangePlan; onFocus: (id: string) => void }) {
   return (
-    <section className="space-y-2 rounded-md border border-slate-200 p-3">
-      <h3 className="text-sm font-semibold text-slate-900">Test &amp; mitigation plan</h3>
+    <section className="space-y-3 rounded-2xl border border-graphite-100 p-4">
+      <h3 className="text-base font-semibold text-graphite-1000">Test &amp; mitigation plan</h3>
       {plan.testFirst.length > 0 && (
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-graphite-800">
           Test first:{' '}
           {plan.testFirst.slice(0, 6).map((t, i) => (
             <span key={t.componentId}>
               {i > 0 && ', '}
               <button
                 type="button"
-                className="font-mono font-semibold text-slate-900 underline decoration-dotted"
+                className="font-mono font-semibold text-graphite-1000 underline decoration-dotted"
                 title={`${t.risk} · ${t.criticality} · ${t.observedCalls} observed calls on path`}
                 onClick={() => {
                   onFocus(t.componentId);
@@ -492,32 +479,32 @@ function PlanSection({ plan, onFocus }: { plan: ChangePlan; onFocus: (id: string
             </span>
           ))}
           {plan.testFirst.length > 6 && ` +${plan.testFirst.length - 6} more`}
-          <span className="block text-slate-400">
+          <span className="block text-graphite-300">
             ordered by risk, then criticality tier, then observed traffic
           </span>
         </p>
       )}
       <ol className="space-y-2">
         {plan.actions.map((a) => (
-          <li key={a.rule} className="text-xs text-slate-700">
+          <li key={a.rule} className="text-xs text-graphite-800">
             <p className="flex items-center gap-2">
               <span
-                className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${PRIORITY_STYLE[a.priority]}`}
+                className={`rounded-pills px-2 py-0.5 text-[10px] font-bold uppercase ${PRIORITY_STYLE[a.priority]}`}
               >
                 {a.priority}
               </span>
-              <span className="font-semibold text-slate-900">{a.title}</span>
-              <span className="ml-auto font-mono text-slate-400">{a.rule}</span>
+              <span className="font-semibold text-graphite-1000">{a.title}</span>
+              <span className="ml-auto font-mono text-graphite-300">{a.rule}</span>
             </p>
             <p className="mt-0.5">{a.detail}</p>
             {a.componentIds.length > 0 && (
-              <p className="mt-0.5 font-mono text-slate-500">{a.componentIds.join(', ')}</p>
+              <p className="mt-0.5 font-mono text-graphite-600">{a.componentIds.join(', ')}</p>
             )}
           </li>
         ))}
       </ol>
       {plan.ownersToNotify.length > 0 && (
-        <p className="text-xs text-slate-600">Notify owners: {plan.ownersToNotify.join(', ')}</p>
+        <p className="text-xs text-graphite-800">Notify owners: {plan.ownersToNotify.join(', ')}</p>
       )}
     </section>
   );
@@ -528,14 +515,14 @@ function EmptyReason({ graph, submitted }: { graph: GraphResponse; submitted: Su
   const consumers = graph.dependencies.filter((d) => d.providerId === submitted.componentId);
   if (consumers.length === 0) {
     return (
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-graphite-800">
         {submitted.componentId} has no consumers in the dependency graph, so nothing downstream is
         exposed.
       </p>
     );
   }
   return (
-    <div className="text-sm text-slate-600">
+    <div className="text-sm text-graphite-800">
       <p>
         {submitted.componentId} has {consumers.length} consumer(s), but rule R2 only follows
         first-hop edges whose contract the change breaks, and none match:
@@ -553,11 +540,11 @@ function EmptyReason({ graph, submitted }: { graph: GraphResponse; submitted: Su
 
 function ResultsTable({ results, graph }: { results: ImpactResult[]; graph: GraphResponse }) {
   if (results.length === 0)
-    return <p className="p-6 text-sm text-slate-500">No results to show.</p>;
+    return <p className="p-6 text-sm text-graphite-600">No results to show.</p>;
   return (
     <div className="h-full overflow-auto p-4 pt-14">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 text-xs text-slate-500">
+        <thead className="border-b border-graphite-100 text-xs text-graphite-600">
           <tr>
             <th className="py-2">Component</th>
             <th>Risk</th>
@@ -568,10 +555,10 @@ function ResultsTable({ results, graph }: { results: ImpactResult[]; graph: Grap
         </thead>
         <tbody>
           {results.map((r) => (
-            <tr key={r.componentId} className="border-b border-slate-100">
+            <tr key={r.componentId} className="border-b border-graphite-50">
               <td className="py-2 font-mono text-xs">
                 {r.componentId}{' '}
-                <span className="font-sans text-slate-500">
+                <span className="font-sans text-graphite-600">
                   {graph.components.find((c) => c.id === r.componentId)?.name}
                 </span>
               </td>

@@ -15,9 +15,9 @@ export function Benchmark() {
 
   return (
     <div className="mx-auto min-h-0 w-full max-w-6xl flex-1 space-y-4 overflow-y-auto p-4">
-      <div className="rounded-md border border-slate-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-slate-900">Benchmark mode</h2>
-        <p className="mt-1 text-sm text-slate-600">
+      <div className="card">
+        <h2 className="text-card-heading font-semibold text-graphite-1000">Benchmark mode</h2>
+        <p className="mt-1 text-sm text-graphite-800">
           Upload the held-out input (.xlsx or .csv, practice schema). Only a <code>Changes</code>{' '}
           sheet is needed (change_id, component_id, change_type); if the file also has Components
           and Dependencies, its own graph is used. An optional <code>Expected</code> sheet
@@ -38,13 +38,9 @@ export function Benchmark() {
               setFile(e.target.files?.[0] ?? null);
               run.reset();
             }}
-            className="text-sm"
+            className="text-sm text-graphite-800 file:mr-3 file:cursor-pointer file:rounded-pills file:border file:border-graphite-200 file:bg-white file:px-4 file:py-[7px] file:text-sm file:text-graphite-1000 hover:file:border-graphite-1000"
           />
-          <button
-            type="submit"
-            disabled={file === null || run.isPending}
-            className="rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40"
-          >
+          <button type="submit" disabled={file === null || run.isPending} className="btn-primary">
             {run.isPending ? 'Running…' : 'Run benchmark'}
           </button>
           {data !== undefined && file !== null && (
@@ -53,7 +49,7 @@ export function Benchmark() {
                 <button
                   key={format}
                   type="button"
-                  className="rounded-md border border-slate-300 px-2 py-1.5"
+                  className="btn-secondary"
                   onClick={() => {
                     exportFile.mutate({ f: file, format });
                   }}
@@ -63,7 +59,7 @@ export function Benchmark() {
               ))}
               <button
                 type="button"
-                className="rounded-md border border-slate-300 px-2 py-1.5"
+                className="btn-secondary"
                 onClick={() => {
                   downloadJson(data.outcomes, 'results.json');
                 }}
@@ -109,9 +105,9 @@ export function Benchmark() {
             <ErrorBox title={`${data.skipped.length} row(s) skipped`} problems={data.skipped} />
           )}
 
-          <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs text-slate-500">
+          <div className="overflow-x-auto rounded-cards border border-graphite-100 bg-white">
+            <table className="w-full text-left text-sm [&_td]:py-3 [&_td]:align-top">
+              <thead className="border-b border-graphite-100 text-xs text-graphite-600">
                 <tr>
                   <th className="px-3 py-2">Change</th>
                   <th>Component</th>
@@ -122,7 +118,7 @@ export function Benchmark() {
               </thead>
               <tbody>
                 {data.outcomes.map((o) => (
-                  <tr key={o.change.id} className="border-b border-slate-100 align-top">
+                  <tr key={o.change.id} className="border-b border-graphite-50 align-top">
                     <td className="px-3 py-2 font-mono text-xs">{o.change.id}</td>
                     <td className="font-mono text-xs">{o.change.componentId}</td>
                     <td className="text-xs">{o.change.changeType}</td>
@@ -130,7 +126,7 @@ export function Benchmark() {
                       {o.status === 'error' ? (
                         <span className="text-red-700">{o.error}</span>
                       ) : o.results.length === 0 ? (
-                        <span className="text-slate-500">none exposed</span>
+                        <span className="text-graphite-600">none exposed</span>
                       ) : (
                         'ok'
                       )}
@@ -141,7 +137,9 @@ export function Benchmark() {
                           <li key={r.componentId} className="flex items-center gap-2 text-xs">
                             <span className="font-mono font-semibold">{r.componentId}</span>
                             <RiskBadge risk={r.risk} />
-                            <span className="font-mono text-slate-500">{r.path.join(' → ')}</span>
+                            <span className="font-mono text-graphite-600">
+                              {r.path.join(' → ')}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -159,10 +157,10 @@ export function Benchmark() {
 
 function Stat({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="rounded-md border border-slate-200 bg-white p-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-0.5 text-lg font-semibold text-slate-900">{value}</p>
-      {detail !== undefined && <p className="text-xs text-slate-500">{detail}</p>}
+    <div className="rounded-2xl border border-graphite-100 bg-white p-4">
+      <p className="text-xs text-graphite-600">{label}</p>
+      <p className="mt-0.5 text-lg font-semibold text-graphite-1000">{value}</p>
+      {detail !== undefined && <p className="text-xs text-graphite-600">{detail}</p>}
     </div>
   );
 }

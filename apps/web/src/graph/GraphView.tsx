@@ -41,7 +41,7 @@ const HOP_DELAY_S = 0.35;
 
 const ComponentNodeView = memo(function ComponentNodeView({ data }: NodeProps<ComponentNode>) {
   const accent =
-    data.status === 'root' ? '#0f172a' : data.risk !== null ? RISK_COLOR[data.risk] : '#cbd5e1';
+    data.status === 'root' ? '#18181a' : data.risk !== null ? RISK_COLOR[data.risk] : '#cfcfd1';
   return (
     <motion.div
       key={data.runKey}
@@ -61,30 +61,32 @@ const ComponentNodeView = memo(function ComponentNodeView({ data }: NodeProps<Co
         borderWidth: data.status === 'idle' || data.status === 'dimmed' ? 1 : 2.5,
         boxShadow: data.focused ? `0 0 0 4px ${accent}33` : undefined,
       }}
-      className="flex items-stretch overflow-hidden rounded-md border bg-white text-left"
+      className="flex items-stretch overflow-hidden rounded-images border bg-white text-left"
       title={`${data.id} ${data.name} (${data.domain})`}
     >
       <Handle type="target" position={data.vertical ? Position.Top : Position.Left} />
       <span
         className="w-1.5 shrink-0"
-        style={{ background: DOMAIN_COLOR[data.domain] ?? '#94a3b8' }}
+        style={{ background: DOMAIN_COLOR[data.domain] ?? '#b7b7bb' }}
       />
       <span className="flex min-w-0 flex-1 flex-col justify-center px-2">
-        <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-slate-900">
+        <span className="flex items-center gap-1.5 font-display text-[12px] font-semibold text-graphite-1000">
           {data.id}
           {data.status === 'root' && (
-            <span className="rounded bg-slate-900 px-1 text-[9px] text-white">CHANGE</span>
+            <span className="rounded-pills bg-graphite-1000 px-1.5 text-[9px] text-white">
+              CHANGE
+            </span>
           )}
           {data.risk !== null && (
             <span
-              className="rounded px-1 text-[9px] font-bold text-white"
+              className="rounded-pills px-1.5 text-[9px] font-bold text-white"
               style={{ background: RISK_COLOR[data.risk] }}
             >
               {data.risk.toUpperCase()}
             </span>
           )}
         </span>
-        <span className="truncate text-[11px] text-slate-500">{data.name}</span>
+        <span className="truncate text-[11px] text-graphite-600">{data.name}</span>
       </span>
       <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} />
     </motion.div>
@@ -192,7 +194,7 @@ export function GraphView({
       graph.dependencies.map((d) => {
         const onPath = pathEdges.has(d.id);
         const focused = focusedEdges.has(d.id);
-        const color = onPath ? RISK_COLOR[d.edgeRisk] : results === null ? '#94a3b8' : '#e2e8f0';
+        const color = onPath ? RISK_COLOR[d.edgeRisk] : results === null ? '#b7b7bb' : '#e6e6e8';
         return {
           id: d.id,
           source: d.providerId,
@@ -213,7 +215,7 @@ export function GraphView({
 
   if (layout.isError) return <p className="p-4 text-sm text-red-700">Layout failed.</p>;
   if (layout.data === undefined)
-    return <p className="p-4 text-sm text-slate-500">Laying out graph…</p>;
+    return <p className="p-4 text-sm text-graphite-600">Laying out graph…</p>;
 
   return (
     <ReactFlow
@@ -245,10 +247,10 @@ export function GraphView({
         nodeColor={(n) => {
           const risk = byId.get(n.id)?.risk;
           return rootIds.includes(n.id)
-            ? '#0f172a'
+            ? '#18181a'
             : risk !== undefined
               ? RISK_COLOR[risk]
-              : '#cbd5e1';
+              : '#cfcfd1';
         }}
       />
     </ReactFlow>

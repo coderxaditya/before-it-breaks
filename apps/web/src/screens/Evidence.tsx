@@ -21,7 +21,7 @@ export function Evidence() {
       </div>
     );
   const data = query.data;
-  if (data === undefined) return <p className="p-4 text-sm text-slate-500">Loading…</p>;
+  if (data === undefined) return <p className="p-4 text-sm text-graphite-600">Loading…</p>;
 
   const uncertainObserved = new Set(data.uncertainButObserved);
   const edges = data.edges.filter((e) =>
@@ -34,8 +34,8 @@ export function Evidence() {
 
   return (
     <div className="mx-auto min-h-0 w-full max-w-6xl flex-1 space-y-4 overflow-y-auto p-4">
-      <div className="rounded-md border border-slate-200 bg-white p-4 text-sm text-slate-600">
-        <h2 className="font-semibold text-slate-900">Dependency evidence</h2>
+      <div className="card text-sm text-graphite-800">
+        <h2 className="text-card-heading font-semibold text-graphite-1000">Dependency evidence</h2>
         <p className="mt-1">
           Each declared dependency checked against the 600 telemetry observations. Telemetry never
           changes a risk label (no workbook rule uses it); it shows which links are backed by real
@@ -64,15 +64,15 @@ export function Evidence() {
             onClick={() => {
               setFilter(key);
             }}
-            className={`rounded-full border px-3 py-1 ${filter === key ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white'}`}
+            className={`chip ${filter === key ? 'chip-active' : ''}`}
           >
             {label}
           </button>
         ))}
       </div>
-      <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-cards border border-graphite-100 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-xs text-slate-500">
+          <thead className="border-b border-graphite-100 text-xs text-graphite-600">
             <tr>
               <th className="px-3 py-2">Edge</th>
               <th>Consumer → provider</th>
@@ -87,7 +87,7 @@ export function Evidence() {
           </thead>
           <tbody>
             {edges.map((e) => (
-              <tr key={`${e.consumerId}>${e.providerId}`} className="border-b border-slate-100">
+              <tr key={`${e.consumerId}>${e.providerId}`} className="border-b border-graphite-50">
                 <td className="px-3 py-1.5 font-mono text-xs">{e.edgeId ?? '—'}</td>
                 <td className="font-mono text-xs">
                   {e.consumerId} → {e.providerId}

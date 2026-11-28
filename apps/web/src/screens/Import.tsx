@@ -207,10 +207,10 @@ export function Import({ onAnalyze }: { onAnalyze: (name: string, dataset: Datas
   const error = scan.error;
   return (
     <div className="mx-auto min-h-0 w-full max-w-6xl flex-1 space-y-4 overflow-y-auto p-4">
-      <div className="space-y-3 rounded-md border border-slate-200 bg-white p-4">
+      <div className="card space-y-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">Import a codebase</h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <h2 className="text-card-heading font-semibold text-graphite-1000">Import a codebase</h2>
+          <p className="mt-1 text-sm text-graphite-800">
             The repository is scanned for services (docker-compose, service folders) and the
             dependencies between them (compose <code>depends_on</code> and connection URLs, service
             calls in code, Kafka-style topics, shared databases). Nothing is executed and nothing is
@@ -229,10 +229,10 @@ export function Import({ onAnalyze }: { onAnalyze: (name: string, dataset: Datas
           }}
           onDrop={onDrop}
           aria-busy={scan.isPending}
-          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-slate-400 ${
+          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-cards border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2 focus-within:ring-graphite-300 ${
             dragging
-              ? 'border-slate-900 bg-slate-100'
-              : 'border-slate-300 bg-slate-50 hover:border-slate-500 hover:bg-slate-100'
+              ? 'border-violet bg-chrome-lavender'
+              : 'border-graphite-200 bg-graphite-50 hover:border-graphite-1000'
           } ${scan.isPending ? 'pointer-events-none opacity-70' : ''}`}
         >
           <input
@@ -252,7 +252,7 @@ export function Import({ onAnalyze }: { onAnalyze: (name: string, dataset: Datas
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className="h-8 w-8 text-slate-400"
+            className="h-8 w-8 text-graphite-300"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.5"
@@ -264,16 +264,16 @@ export function Import({ onAnalyze }: { onAnalyze: (name: string, dataset: Datas
             />
           </svg>
           {scan.isPending ? (
-            <span role="status" className="text-sm font-medium text-slate-800">
+            <span role="status" className="text-sm font-medium text-graphite-900">
               {phase ?? 'Working…'}
             </span>
           ) : (
             <>
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-sm font-semibold text-graphite-1000">
                 Drop a repository <code>.zip</code> here, or{' '}
                 <span className="underline">click to choose</span>
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-graphite-600">
                 Up to {mb(MAX_BROWSER_ZIP_BYTES)}. node_modules, .git, build output and binaries are
                 dropped in your browser, so only source and config files are uploaded. A graph{' '}
                 <code>.json</code> downloaded from this page also works.
@@ -287,18 +287,18 @@ export function Import({ onAnalyze }: { onAnalyze: (name: string, dataset: Datas
             type="button"
             disabled={scan.isPending}
             onClick={() => inputRef.current?.click()}
-            className="rounded-md bg-slate-900 px-3 py-2 font-semibold text-white disabled:opacity-40"
+            className="btn-primary"
           >
             Choose a file…
           </button>
-          <span className="text-slate-400">or</span>
+          <span className="text-graphite-300">or</span>
           <button
             type="button"
             disabled={scan.isPending}
             onClick={() => {
               scan.mutate('sample');
             }}
-            className="rounded-md border border-slate-300 px-3 py-2 font-medium text-slate-800 disabled:opacity-40"
+            className="btn-secondary"
           >
             Try the sample shop repo
           </button>
@@ -347,12 +347,12 @@ function Review({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 rounded-md border border-slate-200 bg-white p-4">
+      <div className="card flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <p className="flex items-center gap-2 text-sm font-semibold text-graphite-1000">
             {found.name}
             <span
-              className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600"
+              className="rounded-pills bg-chrome-lavender px-2 py-0.5 text-[11px] font-medium text-violet"
               title={
                 found.response.mode === 'modules'
                   ? 'One application: its modules (top-level folders) and the imports between them, plus the external SDKs it uses.'
@@ -362,7 +362,7 @@ function Review({
               {found.response.mode === 'modules' ? 'modules & imports' : 'services'}
             </span>
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-graphite-600">
             {found.origin.kind === 'json'
               ? 'Loaded from a graph JSON: '
               : `Scanned ${stats.files} files (${stats.codeFiles} code): `}
@@ -370,7 +370,7 @@ function Review({
             {edited ? ' (edited)' : ''}
           </p>
           {found.origin.kind === 'zip' && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-graphite-600">
               {mb(found.origin.originalBytes)} zip → {mb(found.origin.uploadBytes)} uploaded;{' '}
               {found.origin.skippedInBrowser.toLocaleString()} entries skipped in the browser
               (node_modules, .git, build output, binaries, lockfiles).
@@ -379,7 +379,7 @@ function Review({
         </div>
         <button
           type="button"
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium"
+          className="btn-secondary"
           onClick={() => {
             downloadJson({ dataset: draft, sources, warnings }, `${found.name}-graph.json`);
           }}
@@ -390,14 +390,14 @@ function Review({
           type="button"
           disabled={draft.components.length === 0}
           onClick={onAnalyze}
-          className="rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40"
+          className="btn-primary"
         >
           Analyze this graph
         </button>
       </div>
 
       {warnings.length > 0 && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="rounded-2xl bg-soft-apricot p-4 text-sm text-graphite-1000">
           <p className="font-semibold">Notes from the scan</p>
           <ul className="mt-1 list-disc pl-5 text-xs">
             {warnings.map((w) => (
@@ -416,15 +416,15 @@ function Review({
         />
       ) : (
         <>
-          <section className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-            <h3 className="px-3 pt-3 text-sm font-semibold text-slate-900">Dependencies</h3>
-            <p className="px-3 text-xs text-slate-500">
+          <section className="overflow-x-auto rounded-cards border border-graphite-100 bg-white">
+            <h3 className="px-6 pt-6 text-lg font-semibold text-graphite-1000">Dependencies</h3>
+            <p className="px-3 text-xs text-graphite-600">
               Confirmed = declared (compose config, or an import between modules); Inferred = found
               only in code (labelled Uncertain by rule R4). Correct anything the scan got wrong
               before analysing.
             </p>
             <table className="mt-2 w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs text-slate-500">
+              <thead className="border-b border-graphite-100 text-xs text-graphite-600">
                 <tr>
                   <th className="px-3 py-2">Consumer → provider</th>
                   <th>Contract</th>
@@ -437,7 +437,7 @@ function Review({
               </thead>
               <tbody>
                 {draft.dependencies.map((d) => (
-                  <tr key={d.id} className="border-b border-slate-100">
+                  <tr key={d.id} className="border-b border-graphite-50">
                     <td className="px-3 py-2 font-mono text-xs">
                       {d.consumerId} → {d.providerId}
                     </td>
@@ -448,7 +448,7 @@ function Review({
                         onChange={(e) => {
                           onEdit(d.id, { contractType: e.target.value as ContractType });
                         }}
-                        className="rounded border border-slate-300 bg-white px-1 py-0.5 text-xs"
+                        className="rounded-pills border border-graphite-200 bg-white px-2 py-0.5 text-xs"
                       >
                         {CONTRACT_TYPES.map((c) => (
                           <option key={c}>{c}</option>
@@ -462,7 +462,7 @@ function Review({
                         onChange={(e) => {
                           onEdit(d.id, { strength: e.target.value as Strength });
                         }}
-                        className="rounded border border-slate-300 bg-white px-1 py-0.5 text-xs"
+                        className="rounded-pills border border-graphite-200 bg-white px-2 py-0.5 text-xs"
                       >
                         {STRENGTHS.map((s) => (
                           <option key={s}>{s}</option>
@@ -473,7 +473,7 @@ function Review({
                     <td>
                       <RiskBadge risk={edgeRisk(d)} />
                     </td>
-                    <td className="max-w-md py-2 text-xs text-slate-600">
+                    <td className="max-w-md py-2 text-xs text-graphite-800">
                       <details>
                         <summary className="cursor-pointer">
                           {(sources[d.id] ?? []).length} source(s)
@@ -489,7 +489,7 @@ function Review({
                       <button
                         type="button"
                         aria-label={`Remove ${d.consumerId} → ${d.providerId}`}
-                        className="text-slate-400 hover:text-red-600"
+                        className="text-graphite-300 hover:text-red-600"
                         onClick={() => {
                           onRemove(d.id);
                         }}
@@ -503,10 +503,10 @@ function Review({
             </table>
           </section>
 
-          <section className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-            <h3 className="px-3 pt-3 text-sm font-semibold text-slate-900">Components</h3>
+          <section className="overflow-x-auto rounded-cards border border-graphite-100 bg-white">
+            <h3 className="px-6 pt-6 text-lg font-semibold text-graphite-1000">Components</h3>
             <table className="mt-2 w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs text-slate-500">
+              <thead className="border-b border-graphite-100 text-xs text-graphite-600">
                 <tr>
                   <th className="px-3 py-2">Id</th>
                   <th>Type</th>
@@ -519,21 +519,21 @@ function Review({
               </thead>
               <tbody>
                 {draft.components.map((c) => (
-                  <tr key={c.id} className="border-b border-slate-100">
+                  <tr key={c.id} className="border-b border-graphite-50">
                     <td className="px-3 py-1.5 font-mono text-xs">{c.id}</td>
                     <td className="text-xs">{c.type}</td>
                     <td className="text-xs">{c.domain}</td>
                     <td className="text-xs">{c.criticality}</td>
                     <td className="text-xs">{c.owner}</td>
                     <td className="text-xs">{c.version}</td>
-                    <td className="px-3 font-mono text-[11px] text-slate-500">
+                    <td className="px-3 font-mono text-[11px] text-graphite-600">
                       {(sources[c.id] ?? []).join(', ')}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="px-3 py-2 text-xs text-slate-500">
+            <p className="px-3 py-2 text-xs text-graphite-600">
               Type, domain and criticality are guessed from names and images.
             </p>
           </section>

@@ -94,7 +94,7 @@ No. _Import codebase_ takes a zipped repository and discovers the graph: service
 Yes: email/password sign-up and sign-in through Supabase Auth, a hosted, free-tier auth service, so we don't store passwords ourselves. The API checks the Supabase access token on every request except the health check (401 without one, 503 if Supabase is unreachable). For the live demo, `AUTH_DISABLED=true` turns login off completely, so venue Wi-Fi can't break the demo. The server refuses to start with login enabled but no keys, so it never runs unprotected by accident.
 
 **Testing?**
-166 Vitest tests (engine, data parsing, API) and 14 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
+166 Vitest tests (engine, data parsing, API) and 15 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
 
 ## Limits and honesty
 

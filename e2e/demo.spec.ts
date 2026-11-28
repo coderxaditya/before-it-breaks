@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const WORKBOOK = 'data/raw/PS04_Before_It_Breaks.xlsx';
 
 test('simulating a practice change shows exposure, paths and a plan', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?tab=simulate');
   await page.getByLabel('Or load a practice change').selectOption('CH036');
   await expect(page.getByText('4 exposed: 3 High · 1 Degraded')).toBeVisible();
   await expect(page.getByText('Verify fallbacks for hard dependents')).toBeVisible();
@@ -55,7 +55,7 @@ test('benchmark mode reports a bad file instead of crashing', async ({ page }) =
 test('a combined release merges blast radii and credits the change behind each label', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?tab=simulate');
   await page.getByLabel('Changed component').selectOption('S006');
   await page.getByLabel('Change type').selectOption('Unavailable');
   await page.getByRole('button', { name: 'Add S006 · Unavailable' }).click();
@@ -70,4 +70,20 @@ test('a combined release merges blast radii and credits the change behind each l
   const s027 = page.getByRole('button', { name: /^High S027 / });
   await expect(s027).toContainText('via #2 S024 Auth incompatible');
   await expect(s027).toContainText('Also exposed by: #1 S006 Unavailable (Degraded)');
+});
+
+test('home: the quick-simulate field runs a simulation and the tools are linked', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'See what breaks before you ship it.' }),
+  ).toBeVisible();
+  await page.getByLabel('Type of change').selectOption('Unavailable');
+  await page.getByRole('button', { name: 'Simulate impact' }).click();
+  await expect(page.getByText('4 exposed: 3 High · 1 Degraded')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Import a repository' }).click();
+  await expect(page.getByRole('heading', { name: 'Import a codebase' })).toBeVisible();
 });

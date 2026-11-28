@@ -4,7 +4,7 @@ import { RISK_BADGE } from './style.js';
 export function RiskBadge({ risk }: { risk: Risk }) {
   return (
     <span
-      className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${RISK_BADGE[risk]}`}
+      className={`inline-flex items-center rounded-pills px-2.5 py-0.5 font-display text-xs font-semibold ${RISK_BADGE[risk]}`}
     >
       {risk}
     </span>
@@ -15,7 +15,7 @@ export function ErrorBox({ title, problems }: { title: string; problems?: string
   return (
     <div
       role="alert"
-      className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+      className="rounded-2xl border border-[#f5c6c2] bg-[#fdecea] p-4 text-sm text-[#8a1c14]"
     >
       <p className="font-semibold">{title}</p>
       {problems !== undefined && problems.length > 0 && (

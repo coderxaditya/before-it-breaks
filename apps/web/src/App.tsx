@@ -6,12 +6,14 @@ import { useAuth } from './auth/AuthProvider.js';
 import { authMisconfigured, supabase } from './auth/supabase.js';
 import { Benchmark } from './screens/Benchmark.js';
 import { Evidence } from './screens/Evidence.js';
+import { Home } from './screens/Home.js';
 import { apiSource, localSource, type GraphSource } from './graphSource.js';
 import { Import } from './screens/Import.js';
 import { Simulator } from './screens/Simulator.js';
 import { ErrorBox } from './ui/RiskBadge.js';
 
 const TABS = [
+  ['home', 'Home'],
   ['simulate', 'Simulate'],
   ['benchmark', 'Benchmark'],
   ['evidence', 'Evidence'],
@@ -25,7 +27,7 @@ export function App() {
   if (authMisconfigured) return <AuthSetupNeeded />;
   if (supabase !== null) {
     if (session === undefined)
-      return <p className="p-4 text-sm text-slate-500">Checking session…</p>;
+      return <p className="p-6 font-display text-sm text-graphite-600">Checking session…</p>;
     if (session === null) return <AuthScreen />;
   }
   return <Workspace />;
@@ -35,7 +37,7 @@ function UserMenu() {
   const { session, signOut } = useAuth();
   if (session === null || session === undefined) return null;
   return (
-    <div className="flex items-center gap-2 text-xs text-slate-600">
+    <div className="flex items-center gap-3 text-sm text-graphite-800">
       <span className="max-w-48 truncate" title={session.user.email ?? undefined}>
         {session.user.email}
       </span>
@@ -44,7 +46,7 @@ function UserMenu() {
         onClick={() => {
           void signOut();
         }}
-        className="rounded-md border border-slate-300 px-2 py-1 font-medium text-slate-700 hover:bg-slate-100"
+        className="btn-secondary"
       >
         Sign out
       </button>
@@ -53,11 +55,13 @@ function UserMenu() {
 }
 
 function Workspace() {
-  const [tab, setTab] = useState<Tab>(
-    () =>
-      TABS.find(([key]) => key === new URLSearchParams(window.location.search).get('tab'))?.[0] ??
-      'simulate',
-  );
+  const [tab, setTab] = useState<Tab>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const asked = TABS.find(([key]) => key === params.get('tab'))?.[0];
+    if (asked !== undefined) return asked;
+    // Simulation deep links open the simulator; a plain visit lands on Home.
+    return params.has('component') || params.has('release') ? 'simulate' : 'home';
+  });
   const graph = useQuery({ queryKey: ['graph'], queryFn: fetchGraph });
   // An imported codebase graph replaces the hackathon data on the Simulate screen until cleared.
   const [imported, setImported] = useState<GraphSource | null>(null);
@@ -69,14 +73,27 @@ function Workspace() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-slate-200 bg-white px-4 py-3">
-        <div>
-          <h1 className="text-base font-bold tracking-tight text-slate-900">Before It Breaks</h1>
-          <p className="text-xs text-slate-500">
-            Change-impact simulator · simulation, not outage prediction
-          </p>
-        </div>
-        <nav className="flex gap-1" aria-label="Screens">
+      <header className="flex min-h-16 flex-wrap items-center gap-x-8 gap-y-2 border-b border-graphite-100 bg-white px-6 py-3">
+        <button
+          type="button"
+          onClick={() => {
+            setTab('home');
+          }}
+          className="flex items-center gap-2 text-left"
+        >
+          <span
+            aria-hidden="true"
+            className="grid h-8 w-8 place-items-center rounded-[10px] bg-graphite-1000"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="#ffb319">
+              <path d="M5 19 12 6l7 13z" />
+            </svg>
+          </span>
+          <span className="font-display text-lg leading-tight font-semibold text-graphite-1000">
+            Before It Breaks
+          </span>
+        </button>
+        <nav className="flex flex-wrap gap-1" aria-label="Screens">
           {TABS.map(([key, label]) => (
             <button
               key={key}
@@ -85,7 +102,7 @@ function Workspace() {
               onClick={() => {
                 setTab(key);
               }}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${tab === key ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+              className={`rounded-pills px-4 py-1.5 font-display text-base transition-colors ${tab === key ? 'bg-chrome-lavender text-graphite-1000' : 'text-graphite-800 hover:text-graphite-1000'}`}
             >
               {label}
             </button>
@@ -93,7 +110,7 @@ function Workspace() {
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-4">
           {source !== null && (
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-graphite-600">
               {source.label}: {source.graph.components.length} components ·{' '}
               {source.graph.dependencies.length} dependencies
             </p>
@@ -104,23 +121,39 @@ function Workspace() {
 
       <main className="flex min-h-0 flex-1 flex-col">
         {graph.error !== null && (
-          <div className="p-4">
+          <div className="p-6">
             <ErrorBox
               title={graph.error.message}
               problems={graph.error instanceof ApiError ? graph.error.problems : undefined}
             />
           </div>
         )}
-        {graph.isPending && <p className="p-4 text-sm text-slate-500">Loading graph…</p>}
+        {graph.isPending && tab !== 'home' && (
+          <p className="p-6 text-sm text-graphite-600">Loading graph…</p>
+        )}
+        {tab === 'home' && (
+          <Home
+            source={source}
+            onNavigate={setTab}
+            onSimulate={(componentId, changeType) => {
+              const url = new URL(window.location.href);
+              url.search = '';
+              url.searchParams.set('component', componentId);
+              url.searchParams.set('change', changeType);
+              window.history.replaceState(null, '', url);
+              setTab('simulate');
+            }}
+          />
+        )}
         {imported !== null && tab === 'simulate' && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-900">
+          <div className="flex flex-wrap items-center gap-3 border-b border-graphite-100 bg-chrome-lavender px-6 py-2.5 text-sm text-graphite-1000">
             <span>
               Analysing the imported codebase <strong>{imported.label}</strong> (discovered graph,
               analysed with the same engine).
             </span>
             <button
               type="button"
-              className="ml-auto rounded-md border border-indigo-300 bg-white px-2 py-1 text-xs font-medium"
+              className="btn-secondary ml-auto"
               onClick={() => {
                 setImported(null);
               }}

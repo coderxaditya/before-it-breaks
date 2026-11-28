@@ -28,6 +28,14 @@
 
 ## Log
 
+### 2026-11-29 02:10 IST: New UI from the team's design brief (New_UI/)
+
+- Done: design tokens in `apps/web/src/index.css` (graphite scale, violet, pastel panels, DM Sans display face self-hosted, type scale, card/pill/input radii, field and frame shadows) and component classes (`btn-primary`, `btn-secondary`, `field`, `card`, `chip`, `eyebrow`, `link`). Whole app re-tinted from slate to graphite; capsule buttons, pill fields, 24px cards, capsule badges, pastel/graphite risk banners, graph node chrome, login card, styled file pickers. New Home page: hero with quick-simulate pill, four pastel showcase cards, rules split, graphite FAQ accordion and footer; plain visits land on Home, deep links still open their screen.
+- Decisions: the brief is a style reference extracted from another company's site, so its visual language is used but no name or branding (tokens renamed, e.g. violet). Lufga is commercial → documented substitute DM Sans, bundled locally for offline demos. Spacing tokens not imported (they would redefine Tailwind's p-4 etc. to 4px). Risk colours kept semantic (the brief has no red).
+- Incident: a repo-wide Prettier run reformatted the untracked New_UI/ files; all four restored to their exact original bytes (verified by size and spot lines) and New_UI/ added to .prettierignore.
+- Verified: screenshots of every screen; quick-simulate default fixed (it was disabled while the graph loaded); no horizontal scroll at 390 px on any screen.
+- Tests: 166 Vitest ✓, 15 Playwright ✓ (new: Home quick-simulate and tool links).
+
 ### 2026-11-29 00:40 IST: Imported-graph view fixes (Aditya's screenshots)
 
 - Problems: no practice-change picker on imported graphs; imported graph unreadably small (a 9-level import chain laid out left-to-right is ~2,100 px wide); zoom-to-fit cut off nodes; duplicate React keys in the review; favicon 404.

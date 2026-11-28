@@ -81,9 +81,13 @@ Sample: `data/samples/shop-microservices/` (7 services, 2 Postgres, Redis, Kafka
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test   # 166 Vitest tests (engine, data, API incl. auth, discovery)
-pnpm e2e                                    # 14 Playwright flows in the installed Chrome (login against a mocked Supabase, codebase import)
+pnpm e2e                                    # 15 Playwright flows in the installed Chrome (login against a mocked Supabase, codebase import)
 pnpm format:check
 ```
+
+## Interface
+
+The web app follows the team's design brief (`New_UI/`): graphite type on a white canvas, DM Sans display headings, capsule buttons and pill fields, 24px cards, violet reserved for links and selected states, flat pastel panels (gold, lavender, mist, apricot) and graphite bands for the FAQ and footer. Tokens live in `apps/web/src/index.css` (`@theme`), with small component classes (`btn-primary`, `btn-secondary`, `field`, `card`, `chip`). Risk keeps its meaning: High red, Degraded gold, Uncertain violet; result banners use graphite for High and the pastel panels otherwise. A plain visit opens **Home** (hero with a quick-simulate field, a card per tool, the rules, FAQ); deep links (`?component=`, `?release=`, `?tab=`) open the right screen directly.
 
 ## Repository
 
@@ -93,7 +97,7 @@ packages/engine   pure TS: model (Zod), rules R2/R4/R5, graph, analyze (traversa
 packages/data     SheetJS workbook reading, jury-input parsing, CSV/XLSX export, bundled dataset loader
 packages/discovery  codebase zip → dependency graph (compose, folders, env URLs, code calls, topics)
 apps/api          Express 5: /api/health, /api/me, /api/graph, /api/analyze, /api/release, /api/benchmark, /api/telemetry-insights, /api/discover; Supabase token check
-apps/web          React + React Flow + elkjs + Motion + TanStack Query + supabase-js: login, Simulate, Benchmark, Evidence, Import codebase
+apps/web          React + React Flow + elkjs + Motion + TanStack Query + supabase-js: Home, login, Simulate, Benchmark, Evidence, Import codebase
 scripts/          ingest-xlsx, analyze-cli, discover-cli, make-samples; reference/ (independent Python tracer + exhaustive path check)
 e2e/              Playwright browser flows
 data/             raw (released workbook), normalized (validated JSON), samples (rehearsal inputs)
@@ -149,7 +153,7 @@ The Rules sheet leaves a few things open. Each choice below is one setting in th
 
 **AI-assisted development:** built with **Claude Code** (Anthropic, Claude Opus 5.5) as a coding agent under the team's direction. The agent wrote code, tests and docs, and every rule interpretation was decided by Aditya. The app itself uses **no AI model at runtime**: every risk label comes from the deterministic engine.
 
-**Third-party libraries and services:** Supabase Auth (`@supabase/supabase-js`), fflate (zip), yaml, TypeScript, Zod, SheetJS `xlsx` 0.20.3 (official CDN build), Express 5, helmet, React 19, @xyflow/react (React Flow), elkjs, Motion, TanStack Query, Tailwind CSS 4, Vite, Vitest, Supertest, Playwright, tsx, ESLint + typescript-eslint, Prettier.
+**Third-party libraries and services:** Supabase Auth (`@supabase/supabase-js`), fflate (zip), yaml, DM Sans (OFL, self-hosted via `@fontsource-variable/dm-sans`), TypeScript, Zod, SheetJS `xlsx` 0.20.3 (official CDN build), Express 5, helmet, React 19, @xyflow/react (React Flow), elkjs, Motion, TanStack Query, Tailwind CSS 4, Vite, Vitest, Supertest, Playwright, tsx, ESLint + typescript-eslint, Prettier.
 
 **Ideas borrowed (no code reused):** Nx "affected" (changed thing → dependents → highlight the affected subgraph); OpenTelemetry service-graph connector (edges derived from observed calls); Backstage catalog graph (component dependency views); Harness IaC blast-radius view (risk banner, risk-sorted list, graph/table toggle); Collina et al. 2023, _Evaluating the Risk of Changes in a Microservices Architecture_ (traffic-weighted risk, used here only for ordering); MICROSCOPE (ICSE 2025, find impacted interfaces to test first).
 

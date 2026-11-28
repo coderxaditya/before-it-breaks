@@ -48,16 +48,24 @@ export function AuthScreen() {
   };
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-sm space-y-5 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="flex min-h-full items-center justify-center bg-white p-6">
+      <div className="w-full max-w-md space-y-6 rounded-cards border border-graphite-100 bg-white p-8 shadow-field">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-900">Before It Breaks</h1>
-          <p className="text-xs text-slate-500">
+          <span
+            aria-hidden="true"
+            className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-graphite-1000"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="#ffb319">
+              <path d="M5 19 12 6l7 13z" />
+            </svg>
+          </span>
+          <h1 className="text-card-heading font-semibold text-graphite-1000">Before It Breaks</h1>
+          <p className="text-xs text-graphite-600">
             Change-impact simulator · simulation, not outage prediction
           </p>
         </div>
 
-        <div className="flex rounded-md border border-slate-300 text-sm" role="tablist">
+        <div className="flex rounded-pills border border-graphite-200 p-1 text-sm" role="tablist">
           {(
             [
               ['signin', 'Sign in'],
@@ -73,7 +81,7 @@ export function AuthScreen() {
                 setMode(key);
                 setError(null);
               }}
-              className={`flex-1 px-3 py-1.5 ${mode === key ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
+              className={`flex-1 rounded-pills px-3 py-1.5 transition-colors ${mode === key ? 'bg-graphite-1000 text-white' : 'text-graphite-800'}`}
             >
               {label}
             </button>
@@ -87,7 +95,7 @@ export function AuthScreen() {
             void submit();
           }}
         >
-          <label className="block text-xs font-medium text-slate-600">
+          <label className="block text-xs font-medium text-graphite-800">
             Email
             <input
               type="email"
@@ -97,10 +105,10 @@ export function AuthScreen() {
               onChange={(e) => {
                 setEmail(e.target.value);
               }}
-              className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+              className="field mt-1"
             />
           </label>
-          <label className="block text-xs font-medium text-slate-600">
+          <label className="block text-xs font-medium text-graphite-800">
             Password
             <input
               type="password"
@@ -111,20 +119,16 @@ export function AuthScreen() {
               onChange={(e) => {
                 setPassword(e.target.value);
               }}
-              className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+              className="field mt-1"
             />
           </label>
           {error !== null && <ErrorBox title={error} />}
           {notice !== null && (
-            <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">
+            <p role="status" className="rounded-2xl bg-mist p-4 text-sm text-graphite-1000">
               {notice}
             </p>
           )}
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
+          <button type="submit" disabled={busy} className="btn-primary w-full">
             {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>
         </form>
