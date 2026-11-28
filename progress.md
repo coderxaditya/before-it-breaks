@@ -2,11 +2,11 @@
 
 ## Status at a glance
 
-- **Phase:** P4 complete → P5 (hardening, docs, E2E) next
+- **Phase:** P0–P5 complete. P6 (optional AI narrative / hosted deploy) not started; needs Aditya's call.
 - **Practice-set score:** no official key is released. Engine vs independent reference tracer: **36/36 changes identical (90 pairs, 20 empty)**, so self-consistency F1 = 1.00. Hand traces 6/6 match `docs/evaluation.md`.
-- **Works now:** full demo: `pnpm dev` + `pnpm dev:web` → http://localhost:5173. Simulate (graph, hop-by-hop animation, paths, rule reasons, telemetry per edge, test & mitigation plan), Benchmark (upload → table → CSV/XLSX/JSON), Evidence (telemetry vs declared). CLI `pnpm analyze`. 112 tests pass.
+- **Works now:** everything in the demo script (`docs/checkpoint-2.md`). `pnpm dev` + `pnpm dev:web`; `pnpm analyze`; 112 Vitest + 4 Playwright pass; typecheck, lint, format clean.
 - **Blockers:** none
-- **Next 3 tasks:** Playwright E2E (system Chrome) → README + evaluation.md complete → final review
+- **Next 3 tasks:** Aditya rehearses the 8-minute demo → decide on P6 → (optional) binary-heap frontier if a larger graph appears
 
 ## Decisions needing review
 
@@ -20,6 +20,11 @@
 6. **`data/normalized/dataset.json` will be committed**, so a fresh clone runs without re-ingesting. It's regenerated with `pnpm ingest`.
 
 ## Log
+
+### 2026-11-28 13:25 IST: P5 hardening + docs complete
+
+- Done: Playwright E2E (simulate, empty result, benchmark upload + CSV export, bad file); accessible view toggle; `pnpm samples` (hand-traced key → F1 1.000; messy CSV exercising every failure path); README (quick start, benchmark mode, method, disclosure); `docs/evaluation.md` (metrics, normal/failure scenarios, limitations, measured speed); `docs/checkpoint-2.md` (demo script).
+- Tests: 112 Vitest ✓, 4 Playwright ✓.
 
 ### 2026-11-28 13:05 IST: P3 web + P4 innovation complete
 

@@ -63,9 +63,9 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 
 ### P5: Hardening & docs
 
-- [ ] Error states and edge cases (unknown ids, isolated nodes, empty results, cycles) in UI/API
-- [ ] `docs/evaluation.md`: normal + failure scenarios, metrics, limitations
-- [ ] README final: setup from a fresh clone, disclosure complete
+- [x] Error states and edge cases (unknown ids, isolated nodes, empty results, cycles) in UI/API
+- [x] `docs/evaluation.md`: normal + failure scenarios, metrics, limitations
+- [x] README final: setup from a fresh clone, disclosure complete
 
 ### P6: Optional
 
@@ -79,5 +79,7 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 - Open (non-blocking): checkpoint 1/2 times, submission deadline, Gemini key availability.
 
 ## Plan changes
+
+- 2026-11-28 13:25 IST: Added Playwright E2E using the installed Chrome (no browser download) and rehearsal samples (`data/samples/`) for the unseen-test moment. P6 (AI narrative, hosted deploy) left optional: the brief makes it last priority and the app is complete without it.
 
 - 2026-11-28 11:52 IST: Initial plan. Schema → Data + Event and direction locked by Aditya. Added a differential test against the reference tracer (P1) because the practice set has no expected outputs. Evaluation traces 5 changes (one per change type) instead of 4.

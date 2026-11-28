@@ -1,10 +1,72 @@
 # Evaluation
 
-> Status: **P0**. This file holds hand-traced practice changes that the engine must reproduce. Metrics, normal/failure scenarios and limitations are added in P5.
+How we know the engine is right, how it behaves on bad input, and where it stops.
+
+## Metrics
+
+**Why there's no "practice F1":** the released workbook has no expected outputs, so a real F1 against the jury's key can't be measured before evaluation. Correctness is established three independent ways instead:
+
+| Check                        | What it shows                                                                                                                                                                                | Result                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Rule unit tests              | Each of R1–R5 in isolation, on synthetic graphs (direction, first-hop filtering, weakest link, strongest path, 3 cycle shapes including a 12-node complete graph, order independence)        | all pass                                             |
+| Hand traces (below)          | 6 practice changes traced by hand, step by step, from the rule text                                                                                                                          | 6 / 6 match                                          |
+| Independent reference tracer | `scripts/reference/trace_reference.py`, written separately in Python with a different algorithm (label-correcting relaxation instead of best-first search), run over all 36 practice changes | **36 / 36 identical (90 pairs)**; enforced by a test |
+| Scorer on a hand-built key   | `data/samples/hand-traced-with-key.xlsx` (key from the hand traces, not from the engine)                                                                                                     | pair F1 = 1.000, component F1 = 1.000                |
+
+**Practice-set output** (36 changes, 90 exposed pairs: 14 High, 39 Degraded, 37 Uncertain; 20 changes have an empty result):
+
+| Change type         | Changes | Pairs | Empty |
+| ------------------- | ------- | ----- | ----- |
+| Unavailable         | 6       | 27    | 3     |
+| API incompatible    | 7       | 2     | 5     |
+| Event incompatible  | 10      | 37    | 4     |
+| Auth incompatible   | 8       | 12    | 6     |
+| Schema incompatible | 5       | 12    | 2     |
+
+**Scoring we implement** (`packages/engine/src/score.ts`): precision, recall and F1 = 2PR/(P+R) over (component, risk) pairs, with an empty prediction against an empty key scoring 1. We report it pooled over all pairs (micro), averaged per change (macro), and on components only (a diagnostic that separates "wrong set" from "wrong label").
+
+**Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.27 ms** total. A synthetic graph of 500 nodes and 1,500 edges takes 74 ms per change; 2,000 nodes and 6,000 edges take 1.5 s (see Limitations).
+
+**Tests:** 112 Vitest tests (engine 81, data 16, API 15) plus 4 Playwright browser flows. Typecheck and lint run with zero warnings.
+
+## Normal scenarios
+
+| Scenario                                                        | Where                          | Expected behaviour (verified by)                                                                        |
+| --------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Unavailable provider with hard and soft dependents, and a cycle | CH036                          | 3 High direct, 1 Degraded indirect; S032⇄S037 cycle cut (engine test, E2E)                              |
+| Incompatible contract that only some consumers use              | CH003, CH026                   | only matching-contract consumers exposed; a hard API dependent of an Event change is not (engine tests) |
+| Unknown first-hop edge pulls a whole subtree to Uncertain       | CH027                          | S052, S057, S058, S059 all Uncertain even though S052→S059 is a High edge (engine test)                 |
+| Wide blast radius                                               | CH013 (22 exposed)             | staged-rollout action M6, several owners to notify (plan test)                                          |
+| Batch of held-out changes                                       | Benchmark tab / `pnpm analyze` | per-change table plus CSV/XLSX/JSON export (API test, E2E)                                              |
+
+## Failure scenarios
+
+| Input                                                    | Behaviour (verified by)                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Change on a component with no consumers                  | empty result, explained as "no consumers" (engine, E2E)                                          |
+| Consumers exist but none use the broken contract         | empty result listing each consumer's contract (CH032; E2E)                                       |
+| Unknown component id in a batch                          | that change gets `status: error`; the rest still run (API test, CLI)                             |
+| Unknown change type, duplicate change id                 | row skipped and reported with row number and column (data tests, `data/samples/messy-input.csv`) |
+| Lower case, extra spaces, `api_incompatible`             | normalized to the workbook spelling (data test)                                                  |
+| File with no Changes sheet, or not a spreadsheet         | 400 problem+json listing the problems; UI shows them (API test, E2E)                             |
+| Upload over 5 MB                                         | 413 (API test)                                                                                   |
+| Wrong content type, malformed JSON                       | 415 / 400, no stack traces (API tests)                                                           |
+| Uploaded graph with dangling edge endpoints or bad enums | rejected as a whole, because a broken graph would make every answer wrong (data tests)           |
+| Cell text starting with `=`, `+`, `-`, `@` in exports    | prefixed so spreadsheet apps keep it as text (data test)                                         |
+| Graph cycles, self-loops, a complete graph               | terminate, and every path is simple (engine tests)                                               |
+
+## Limitations
+
+- **Interpretation risk.** Three rule readings are our choice (README "Assumptions"): Schema → Data + Event, severity order High > Degraded > Uncertain, and the changed component left out of the output. If the jury's key reads them differently, those pairs will miss. Each is a single setting (`FIRST_HOP_CONTRACTS`, `RISKS` order, `includeRoot`).
+- **No answer key before evaluation.** Agreement with the reference tracer proves the code matches _our reading_ of the rules, not that the reading is the jury's.
+- **Telemetry is evidence only.** No rule uses it, so it never changes a label. It flags 33 Uncertain edges that do carry traffic, but it doesn't upgrade them.
+- **Simulation, not prediction (R6).** Labels describe exposure through declared dependencies of synthetic data, not real outage likelihood.
+- **Scale.** The search re-sorts its frontier at every step (simple to read and fully deterministic). That's fine up to a few hundred nodes; at 2,000 nodes a change takes about 1.5 s. A binary heap keyed on (risk, depth, path) would make it O(E log E) without changing results.
+- **Alternate paths** are capped at 3 per component and only include paths found before the component was settled.
 
 ## Hand-traced practice changes
 
-These are traced by hand from `PS04_Before_It_Breaks.xlsx` using the rules exactly as written (see `docs/data-notes.md`). They were cross-checked against a small independent reference tracer (Python, written separately from the TypeScript engine). In P1 each of them becomes an engine test.
+These are traced by hand from `PS04_Before_It_Breaks.xlsx` using the rules exactly as written (see `docs/data-notes.md`). They were cross-checked against a small independent reference tracer (Python, written separately from the TypeScript engine). Each is an engine test in `packages/engine/test/practice.test.ts`.
 
 Five traces cover every change type, not just four. They include a **cycle** (CH036) and an **empty result** (CH032).
 

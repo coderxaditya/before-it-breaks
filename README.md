@@ -4,30 +4,55 @@ INNOVEDAM 2026, track **PS-04**: change-impact analysis. Given a proposed change
 
 It is a **simulation of risk exposure** over synthetic data (rule R6). It does **not** predict real outages.
 
-> Status: P0 (setup, ingest, rules locked). Engine, API, CLI and UI follow; see `plan.md` and `progress.md`.
+## Quick start
 
-## Setup
-
-Requires Node ≥ 24 and pnpm.
+Requires Node ≥ 24 and pnpm (Google Chrome only for the optional browser tests).
 
 ```bash
 pnpm install
-pnpm ingest        # data/raw/PS04_Before_It_Breaks.xlsx -> data/normalized/dataset.json (validated)
-pnpm typecheck
-pnpm lint
-pnpm test
+pnpm dev            # API on http://localhost:3000 (loads data/normalized/dataset.json)
+pnpm dev:web        # web app on http://localhost:5173 (proxies /api to :3000); open it
+```
+
+`data/normalized/dataset.json` is committed. Run `pnpm ingest` to rebuild it from `data/raw/PS04_Before_It_Breaks.xlsx`.
+
+### Benchmark mode (held-out jury input)
+
+- **Web:** Benchmark tab → choose the .xlsx/.csv → _Run benchmark_ → _Export CSV / XLSX / JSON_.
+- **CLI:**
+  ```bash
+  pnpm analyze --input <jury.xlsx|.csv> --out results.csv      # or .xlsx / .json
+  pnpm analyze --input data/samples/hand-traced-with-key.xlsx  # file has an Expected sheet → prints F1
+  pnpm analyze --input jury.xlsx --expected key.xlsx           # score against a separate key file
+  ```
+
+The input only needs a `Changes` sheet (`change_id, component_id, change_type`). The tab is found by its name or by its headers, and CSV works too. If the file also contains `Components` and `Dependencies`, its own graph is used instead of the released one. Bad rows are skipped and listed with their row number and column. An unknown component is reported for that change only, and the rest of the batch still runs.
+
+Deep link to a simulation: `http://localhost:5173/?component=S034&change=Unavailable&focus=S037`.
+
+### Checks
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test   # 112 Vitest tests (engine, data, API)
+pnpm e2e                                    # 4 Playwright flows in the installed Chrome
+pnpm format:check
 ```
 
 ## Repository
 
 ```
-packages/engine   pure TS domain model + (P1) traversal, risk rules, explanations, scorer
-packages/data     SheetJS workbook reading + Zod validation
-scripts/          ingest-xlsx.ts (and later the jury batch CLI)
-data/raw          released participant pack (synthetic)
-data/normalized   generated, validated JSON
-docs/             data-notes, architecture, checkpoint-1, evaluation
+packages/engine   pure TS: model (Zod), rules R2/R4/R5, graph, analyze (traversal + explanations),
+                  plan (tests & mitigations), insights (telemetry), score (F1), benchmark runner
+packages/data     SheetJS workbook reading, jury-input parsing, CSV/XLSX export, bundled dataset loader
+apps/api          Express 5: /api/health, /api/graph, /api/analyze, /api/benchmark, /api/telemetry-insights
+apps/web          React + React Flow + elkjs + Motion + TanStack Query: Simulate, Benchmark, Evidence
+scripts/          ingest-xlsx, analyze-cli, make-samples, reference/trace_reference.py (independent oracle)
+e2e/              Playwright browser flows
+data/             raw (released workbook), normalized (validated JSON), samples (rehearsal inputs)
+docs/             data-notes, architecture, checkpoint-1, checkpoint-2, evaluation
 ```
+
+Architecture and data model: `docs/architecture.md`. Evaluation, metrics and limitations: `docs/evaluation.md`.
 
 ## Rules implemented (from the workbook's Rules sheet)
 
@@ -53,10 +78,22 @@ The Rules sheet leaves a few things open. Each choice below is one setting in th
 5. **`Data incompatible` is accepted** even though the practice changes never use it, because R2 lists Data as a matchable type. It exposes first-hop `Data` edges.
 6. **Telemetry and `urgency` don't change risk labels.** No rule mentions them. Telemetry is used as evidence (observed call volume, error statuses) and for ordering only.
 
+## How a change is analysed
+
+1. **First hop (R1, R2):** take every Dependencies row whose `provider_id` is the changed component. Keep all of them for `Unavailable`. For `<X> incompatible`, keep only rows with `contract_type` X (Schema keeps Data and Event).
+2. **Edge risk (R4):** if strength is Unknown or evidence is Inferred → Uncertain. Otherwise Hard → High and Soft → Degraded.
+3. **Propagation (R3, R5):** a best-first ("widest path") search from the changed component through consumers, following every contract type after the first hop. A path's risk is its weakest edge. Each component is settled once, at its strongest path, so the search terminates on cycles and no reported path repeats a component.
+4. **Explain:** for each exposed component, report the risk, direct vs indirect, the path, the edge that decided the label, the rule-by-rule reasons, any equally strong alternate paths, and telemetry for every edge on the path.
+5. **Plan (never changes labels):** deterministic actions M0–M7 (contract tests, fallback checks, end-to-end paths, degradation checks, confirming uncertain links, staged rollout, owners to notify). The test-first order is risk, then criticality tier, then observed traffic.
+
 ## Disclosure
 
-Third-party libraries: TypeScript, Zod, SheetJS (`xlsx`, from the official SheetJS CDN), Vitest, tsx, ESLint, typescript-eslint, Prettier. More are added as they come in.
+**Team and roles:** Aditya Bahuguna (solo): product, scope and rule decisions; review of all code and docs.
 
-AI-assisted development: this project is built with **Claude Code** (Anthropic) as a coding agent, directed and reviewed by Aditya Bahuguna.
+**AI-assisted development:** built with **Claude Code** (Anthropic, Claude Opus 5.5) as a coding agent under Aditya's direction. The agent wrote code, tests and docs, and every rule interpretation was decided by Aditya. The app itself uses **no AI model at runtime**: every risk label comes from the deterministic engine.
 
-Data: only the released INNOVEDAM 2026 participant pack (synthetic).
+**Third-party libraries:** TypeScript, Zod, SheetJS `xlsx` 0.20.3 (official CDN build), Express 5, helmet, React 19, @xyflow/react (React Flow), elkjs, Motion, TanStack Query, Tailwind CSS 4, Vite, Vitest, Supertest, Playwright, tsx, ESLint + typescript-eslint, Prettier.
+
+**Ideas borrowed (no code reused):** Nx "affected" (changed thing → dependents → highlight the affected subgraph); OpenTelemetry service-graph connector (edges derived from observed calls); Backstage catalog graph (component dependency views); Harness IaC blast-radius view (risk banner, risk-sorted list, graph/table toggle); Collina et al. 2023, _Evaluating the Risk of Changes in a Microservices Architecture_ (traffic-weighted risk, used here only for ordering); MICROSCOPE (ICSE 2025, find impacted interfaces to test first).
+
+**Data:** only the released INNOVEDAM 2026 participant pack (synthetic, fictional). All commits fall inside the event window.

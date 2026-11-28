@@ -1,0 +1,7 @@
+Change ID,Component_ID,change type,description
+U01, s006 ,unavailable,lower case and spaces
+U02,S024,auth_incompatible,underscores
+U03,S999,Unavailable,unknown component
+U04,S002,Deleted,unknown change type
+U02,S001,Unavailable,duplicate id
+U05,S006,Data incompatible,valid per R2 though unused in practice
