@@ -140,16 +140,22 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
 
       <section className="relative min-h-[420px] border-b border-slate-200 lg:border-b-0">
         <div className="absolute top-3 right-3 z-10 flex rounded-md border border-slate-300 bg-white text-xs shadow-sm">
-          {(['graph', 'table'] as const).map((v) => (
+          {(
+            [
+              ['graph', 'Graph'],
+              ['table', 'Table'],
+            ] as const
+          ).map(([v, label]) => (
             <button
               key={v}
               type="button"
+              aria-pressed={view === v}
               onClick={() => {
                 setView(v);
               }}
-              className={`px-3 py-1.5 capitalize ${view === v ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
+              className={`px-3 py-1.5 ${view === v ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
             >
-              {v}
+              {label}
             </button>
           ))}
         </div>

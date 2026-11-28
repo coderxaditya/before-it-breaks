@@ -3,5 +3,12 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "packages/*/vitest.config.ts", "scripts/**/*.ts"]
+  "include": [
+    "vitest.config.ts",
+    "packages/*/vitest.config.ts",
+    "apps/api/vitest.config.ts",
+    "scripts/**/*.ts",
+    "playwright.config.ts",
+    "e2e/**/*.ts"
+  ]
 }

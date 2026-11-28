@@ -22,6 +22,7 @@
 ## Log
 
 ### 2026-11-28 13:05 IST: P3 web + P4 innovation complete
+
 - Done: web app (React Flow + elkjs left-to-right, Motion hop-by-hop reveal, zoom to blast radius, graph/table toggle, empty-result explanation, deep links). Engine `plan.ts`: deterministic actions M0–M6 (contract tests, fallback checks, E2E along hard indirect paths, graceful degradation, confirm uncertain edges with telemetry hints, staged rollout for ≥5 exposed or Tier 0) + owners to notify (M7); test-first ordering = risk → tier → observed traffic (never overrides labels). Telemetry insights screen.
 - Verified visually with headless Chrome screenshots (CH036, CH010, CH027 deep links).
 - Tests: 112/112 ✓.

@@ -11,3 +11,6 @@ coverage/
 data/raw/*
 !data/raw/PS04_Before_It_Breaks.xlsx
 !data/raw/INNOVEDAM_2026_Challenge_Book.pdf
+
+test-results/
+playwright-report/

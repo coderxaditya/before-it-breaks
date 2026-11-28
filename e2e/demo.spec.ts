@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+
+const WORKBOOK = 'data/raw/PS04_Before_It_Breaks.xlsx';
+
+test('simulating a practice change shows exposure, paths and a plan', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Or load a practice change').selectOption('CH036');
+  await expect(page.getByText('4 exposed: 3 High · 1 Degraded')).toBeVisible();
+  await expect(page.getByText('Verify fallbacks for hard dependents')).toBeVisible();
+
+  await page.getByRole('button', { name: /S037 billing-adapter/ }).click();
+  await expect(
+    page.getByText('R5: weakest link on the strongest path is L062 → Degraded'),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Table', exact: true }).click();
+  await expect(page.getByRole('cell', { name: 'S034 → S032 → S037' })).toBeVisible();
+});
+
+test('an empty result explains why nothing is exposed', async ({ page }) => {
+  await page.goto('/?component=S052&change=Auth%20incompatible');
+  await expect(page.getByText('No component is exposed.')).toBeVisible();
+  await expect(page.getByText(/none match/)).toBeVisible();
+});
+
+test('benchmark mode runs the practice workbook and exports CSV', async ({ page }) => {
+  await page.goto('/?tab=benchmark');
+  await page.locator('input[type=file]').setInputFiles(WORKBOOK);
+  await page.getByRole('button', { name: 'Run benchmark' }).click();
+  await expect(page.getByText('Changes analysed')).toBeVisible();
+  await expect(page.locator('tbody tr')).toHaveCount(36);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  const path = await (await download).path();
+  const csv = readFileSync(path, 'utf8');
+  expect(csv.split('\n')[0]).toBe(
+    'change_id,changed_component,change_type,component_id,risk,depth,scope,path,deciding_edge,reasons',
+  );
+  expect(csv).toContain('CH036,S034,Unavailable,S037,Degraded,2,indirect');
+});
+
+test('benchmark mode reports a bad file instead of crashing', async ({ page }) => {
+  await page.goto('/?tab=benchmark');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'wrong.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('foo,bar\n1,2\n'),
+  });
+  await page.getByRole('button', { name: 'Run benchmark' }).click();
+  await expect(page.getByRole('alert')).toContainText('no Changes sheet found');
+});
