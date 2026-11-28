@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { RISKS, type ChangePlan, type ChangeType, type ImpactResult } from '@bib/engine';
-import { analyze, analyzeReleaseApi, ApiError, downloadJson, type GraphResponse } from '../api.js';
+import { ApiError, downloadJson, type GraphResponse } from '../api.js';
+import type { GraphSource } from '../graphSource.js';
 import { ReleaseBuilder, ReleasePanel, releaseFromUrl } from './Release.js';
 import { GraphView } from '../graph/GraphView.js';
 import { ErrorBox, RiskBadge } from '../ui/RiskBadge.js';
@@ -22,9 +23,13 @@ function fromUrl(graph: GraphResponse): (Submitted & { focus: string | null }) |
   return { componentId, changeType, focus: params.get('focus') };
 }
 
-export function Simulator({ graph }: { graph: GraphResponse }) {
+export function Simulator({ source }: { source: GraphSource }) {
+  const graph = source.graph;
   const [initial] = useState(() => fromUrl(graph));
-  const [componentId, setComponentId] = useState(initial?.componentId ?? 'S034');
+  const fallbackComponent = graph.components.some((c) => c.id === 'S034')
+    ? 'S034'
+    : (graph.components[0]?.id ?? '');
+  const [componentId, setComponentId] = useState(initial?.componentId ?? fallbackComponent);
   const [changeType, setChangeType] = useState<ChangeType>(initial?.changeType ?? 'Unavailable');
   const [submitted, setSubmitted] = useState<Submitted | null>(initial);
   const [focusedId, setFocusedId] = useState<string | null>(initial?.focus ?? null);
@@ -36,17 +41,17 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
   const [releaseRun, setReleaseRun] = useState<Submitted[] | null>(initialRelease);
 
   const query = useQuery({
-    queryKey: ['analyze', submitted?.componentId, submitted?.changeType],
+    queryKey: ['analyze', source.key, submitted?.componentId, submitted?.changeType],
     queryFn: () =>
       submitted === null
         ? Promise.reject(new Error('no change'))
-        : analyze(submitted.componentId, submitted.changeType),
+        : source.analyze(submitted.componentId, submitted.changeType),
     enabled: submitted !== null,
   });
   const releaseQuery = useQuery({
-    queryKey: ['release', JSON.stringify(releaseRun)],
+    queryKey: ['release', source.key, JSON.stringify(releaseRun)],
     queryFn: () =>
-      releaseRun === null ? Promise.reject(new Error('no release')) : analyzeReleaseApi(releaseRun),
+      releaseRun === null ? Promise.reject(new Error('no release')) : source.release(releaseRun),
     enabled: releaseRun !== null,
   });
   const singleResults = submitted === null ? null : (query.data?.results ?? null);
@@ -144,28 +149,29 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
             Simulate impact
           </button>
         </form>
-
-        <label className="block text-xs font-medium text-slate-600">
-          Or load a practice change
-          <select
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
-            value=""
-            onChange={(e) => {
-              const change = graph.changes.find((c) => c.id === e.target.value);
-              if (change === undefined) return;
-              setComponentId(change.componentId);
-              setChangeType(change.changeType);
-              simulate({ componentId: change.componentId, changeType: change.changeType });
-            }}
-          >
-            <option value="">Choose…</option>
-            {graph.changes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.id} · {c.componentId} · {c.changeType}
-              </option>
-            ))}
-          </select>
-        </label>
+        {graph.changes.length > 0 && (
+          <label className="block text-xs font-medium text-slate-600">
+            Or load a practice change
+            <select
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+              value=""
+              onChange={(e) => {
+                const change = graph.changes.find((c) => c.id === e.target.value);
+                if (change === undefined) return;
+                setComponentId(change.componentId);
+                setChangeType(change.changeType);
+                simulate({ componentId: change.componentId, changeType: change.changeType });
+              }}
+            >
+              <option value="">Choose…</option>
+              {graph.changes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.id} · {c.componentId} · {c.changeType}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <ReleaseBuilder
           draft={draft}
@@ -204,6 +210,7 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
         {view === 'graph' ? (
           <GraphView
             graph={graph}
+            graphKey={source.key}
             rootIds={rootIds}
             results={results}
             focusedId={focusedId}

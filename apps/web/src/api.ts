@@ -2,6 +2,7 @@ import type {
   BatchScore,
   ChangeOutcome,
   ChangePlan,
+  Dataset,
   ChangeRequest,
   ChangeType,
   Component,
@@ -39,6 +40,15 @@ export interface AnalyzeResponse {
 export interface ReleaseResponse extends ReleaseAnalysis {
   testFirst: PrioritizedComponent[];
   ownersToNotify: string[];
+}
+
+export interface DiscoverResponse {
+  dataset: Dataset;
+  /** Component id or edge id → where it was found (file:line or compose key). */
+  sources: Record<string, string[]>;
+  warnings: string[];
+  stats: { files: number; codeFiles: number; components: number; dependencies: number };
+  skipped: number;
 }
 
 export interface SummaryRow {
@@ -125,6 +135,16 @@ export const analyzeReleaseApi = (changes: { componentId: string; changeType: Ch
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ changes }),
   });
+
+export const discoverRepo = (file: File) =>
+  request<DiscoverResponse>('/api/discover', {
+    method: 'POST',
+    headers: { 'content-type': 'application/zip' },
+    body: file,
+  });
+
+export const discoverSample = () =>
+  request<DiscoverResponse>('/api/discover/sample', { method: 'POST' });
 
 const uploadHeaders = (file: File) => ({
   'content-type': file.name.toLowerCase().endsWith('.csv')

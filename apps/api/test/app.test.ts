@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
@@ -197,6 +199,52 @@ describe('POST /api/benchmark', () => {
       .post('/api/benchmark')
       .set('content-type', 'text/plain')
       .send('hi');
+    expect(res.status).toBe(415);
+  });
+});
+
+describe('POST /api/discover', () => {
+  const sampleZip = readFileSync(
+    resolve(import.meta.dirname, '../../../data/samples/shop-microservices.zip'),
+  );
+
+  it('turns the sample repository zip into a graph with sources', async () => {
+    const res = await request(app)
+      .post('/api/discover')
+      .set('content-type', 'application/zip')
+      .send(sampleZip);
+    expect(res.status).toBe(200);
+    expect(res.body.stats).toMatchObject({ components: 11, dependencies: 16 });
+    expect(res.body.dataset.components.map((c: { id: string }) => c.id)).toContain('orders-db');
+    expect(res.body.warnings[0]).toMatch(/api\.stripe\.example/);
+  });
+
+  it('400 for a body that is not a zip', async () => {
+    const res = await request(app)
+      .post('/api/discover')
+      .set('content-type', 'application/zip')
+      .send(Buffer.from('not a zip'));
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({
+      title: 'Invalid repository upload',
+      detail: 'not a readable .zip file',
+    });
+  });
+
+  it('discovers the bundled sample with one request', async () => {
+    const withSample = createApp(await loadBundledDataset(), {
+      sampleRepoZip: new Uint8Array(sampleZip),
+    });
+    const res = await request(withSample).post('/api/discover/sample');
+    expect(res.body.stats).toMatchObject({ components: 11, dependencies: 16 });
+    expect((await request(app).post('/api/discover/sample')).status).toBe(404);
+  });
+
+  it('415 when the content type is not zip', async () => {
+    const res = await request(app)
+      .post('/api/discover')
+      .set('content-type', 'text/plain')
+      .send('x');
     expect(res.status).toBe(415);
   });
 });

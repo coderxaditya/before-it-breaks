@@ -33,6 +33,10 @@ flowchart LR
 
 The edge `consumerId → providerId` means "the consumer relies on the provider" (R1). A change to X is propagated along **reverse** edges: X → each consumer of X → each of their consumers, and so on.
 
+## Codebase discovery
+
+`packages/discovery` turns a zipped repository into a `Dataset`: `readZip` (in memory, guarded) → `discover` (services from compose and manifest folders; dependencies from compose `depends_on` and env URLs, code that uses those env vars or service URLs, and producer/consumer topics) → merge into one edge per (consumer, provider, contract) with the strongest evidence and a strength from the code (Soft if the call survives failure). Output is validated by the engine's schemas and referential checks, so the engine is unchanged. The web app runs the engine in the browser on an imported graph (`apps/web/src/graphSource.ts`); the hackathon graph keeps using the API.
+
 ## Authentication
 
 Supabase Auth (email + password). The browser signs in with `supabase-js` and sends the access token as a Bearer token; the API verifies it with `getClaims` in a middleware (`apps/api/src/auth.ts`) before every route except `/api/health`. The verifier is injected into `createApp`, so tests use a fake one and never call Supabase. `AUTH_DISABLED=true` removes the middleware and the login screen for offline demos; without it the API refuses to start unless the Supabase keys are set. Users live in Supabase; the app stores nothing about them.

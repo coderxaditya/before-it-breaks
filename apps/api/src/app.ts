@@ -17,6 +17,7 @@ import {
   analyzeRelease,
   buildGraph,
   edgeRisk,
+  findDatasetProblems,
   outcomesToPairs,
   pairKey,
   planChange,
@@ -27,6 +28,7 @@ import {
   type ChangeOutcome,
   type Dataset,
 } from '@bib/engine';
+import { discover, readZip } from '@bib/discovery';
 import { requireAuth, type AuthUser, type VerifyToken } from './auth.js';
 import { errorHandler, HttpProblem } from './problem.js';
 
@@ -68,6 +70,9 @@ const releaseBody = z
     { error: 'the same change is listed twice', path: ['changes'] },
   );
 
+/** Zipped repositories can be larger than spreadsheets; contents are capped separately. */
+const MAX_REPO_ZIP_BYTES = 20 * 1024 * 1024;
+
 const formatQuery = z.enum(['json', 'csv', 'xlsx']).default('json');
 
 function validationProblem(error: z.ZodError): HttpProblem {
@@ -93,6 +98,8 @@ const isSpreadsheetUpload = (req: Request) =>
 export interface AppOptions {
   /** Supabase token check; omit to run without login (AUTH_DISABLED, tests). */
   verifyToken?: VerifyToken;
+  /** Bundled sample repository zip, served by POST /api/discover/sample for one-click demos. */
+  sampleRepoZip?: Uint8Array;
 }
 
 /** Builds the HTTP app around one dataset. No listen() here, so tests drive it in-process. */
@@ -223,6 +230,44 @@ export function createApp(dataset: Dataset, options: AppOptions = {}): express.E
       return;
     }
     res.json({ ...meta, summary: toSummaryRows(outcomes), outcomes });
+  });
+
+  // Codebase discovery: a zipped repository in, a graph in the engine's Dataset format out.
+  // The zip is read in memory, nothing is written to disk and no uploaded code is executed.
+  app.post(
+    '/api/discover',
+    express.raw({
+      type: ['application/zip', 'application/x-zip-compressed'],
+      limit: MAX_REPO_ZIP_BYTES,
+    }),
+    (req, res) => {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        throw new HttpProblem(
+          415,
+          'Unsupported media type',
+          'Send the repository as a .zip file body with content-type application/zip.',
+        );
+      }
+      const { files, skipped } = readZip(new Uint8Array(req.body));
+      const result = discover(files);
+      const problems = findDatasetProblems(result.dataset);
+      if (problems.length > 0) {
+        throw new HttpProblem(
+          422,
+          'Could not build a valid graph',
+          'The discovered graph failed validation.',
+          { problems },
+        );
+      }
+      res.json({ ...result, skipped });
+    },
+  );
+
+  app.post('/api/discover/sample', (_req, res) => {
+    if (options.sampleRepoZip === undefined)
+      throw new HttpProblem(404, 'No sample repository bundled');
+    const { files, skipped } = readZip(options.sampleRepoZip);
+    res.json({ ...discover(files), skipped });
   });
 
   app.get('/api/telemetry-insights', (_req, res) => {

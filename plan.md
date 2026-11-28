@@ -73,6 +73,14 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 - [x] Web: supabase-js client, AuthProvider, sign-in / create-account screen, email-confirmation notice, sign-out, token on every API call, setup screen when keys missing
 - [x] E2E: login flows against a mocked Supabase on a preview build (:5174); demo flows forced to `AUTH_DISABLED`
 
+### P4d: Codebase discovery MVP (Aditya, 2026-11-28)
+
+- [x] `packages/discovery`: guarded in-memory zip reader; compose, manifest folders, env URLs, code calls (strength from try/catch fallback or circuit breaker), Kafka topics, CODEOWNERS; merge to the engine's Dataset with sources
+- [x] Sample repo `data/samples/shop-microservices` + hand-traced expected graph (11 components, 16 edges) as a test
+- [x] `POST /api/discover`, `/api/discover/sample`, `pnpm discover` CLI
+- [x] Web Import tab: upload or sample → review/edit → download JSON or analyse; engine runs in the browser on imported graphs
+- [x] Tests: discovery 16, API +4, E2E +3
+
 ### P5: Hardening & docs
 
 - [x] Error states and edge cases (unknown ids, isolated nodes, empty results, cycles) in UI/API

@@ -27,7 +27,7 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 **Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.22 ms** total. On synthetic graphs: 500 nodes / 1,500 edges in 6 ms per change, 2,000 nodes / 6,000 edges in **33 ms**. The search frontier is a binary heap, so a change costs O(E log E); before that change, re-sorting the frontier at every step took 1.5 s at 2,000 nodes.
 
-**Tests:** 136 Vitest tests (engine 90, data 19, API 27) plus 7 Playwright browser flows. Typecheck and lint run with zero warnings.
+**Tests:** 156 Vitest tests (engine 90, data 19, API 31, discovery 16) plus 10 Playwright browser flows. Typecheck and lint run with zero warnings.
 
 ## Normal scenarios
 
@@ -56,7 +56,13 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 | Cell text starting with `=`, `+`, `-`, `@` in exports                       | prefixed so spreadsheet apps keep it as text (data test)                                                    |
 | Graph cycles, self-loops, a complete graph                                  | terminate, and every path is simple (engine tests)                                                          |
 
+## Codebase discovery (sample repository)
+
+The sample `data/samples/shop-microservices` was traced by hand before the scanner was written: 11 components and 16 dependencies, with the expected contract, strength and evidence for each. The scanner reproduces all 16 exactly (`packages/discovery/test/discover.test.ts`), including the soft `orders → inventory` call (try/catch with a cached fallback), the hard `orders → payments` call (a failed charge throws), the Kafka topic edges and the shared `orders-db`. It also flags the external payment provider instead of inventing a component. Zip safety is tested: wrapper-folder stripping, `node_modules`/`.git`/`..` skipped, zip bomb and file-count limits refused, non-zip input rejected.
+
 ## Limitations
+
+- **Discovery is heuristic.** Static scanning misses dependencies built at runtime (dynamic URLs, service registries) and guesses strength from code shape. Code-only edges are therefore marked Inferred, which the rules label Uncertain, and the review step lets a person correct them. Imported graphs have no telemetry.
 
 - **Interpretation risk.** Three rule readings are our choice (README "Assumptions"): Schema → Data + Event, severity order High > Degraded > Uncertain, and the changed component left out of the output. If the jury's key reads them differently, those pairs will miss. Each is a single setting (`FIRST_HOP_CONTRACTS`, `RISKS` order, `includeRoot`).
 - **No answer key before evaluation.** Agreement with the reference tracer proves the code matches _our reading_ of the rules, not that the reading is the jury's.

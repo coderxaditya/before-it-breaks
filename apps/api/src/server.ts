@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { loadBundledDataset } from '@bib/data';
 import { createApp } from './app.js';
 import { supabaseVerifier } from './auth.js';
@@ -10,7 +12,10 @@ const verifyToken =
     ? undefined
     : supabaseVerifier(config.supabase.url, config.supabase.anonKey);
 
-const server = createApp(dataset, { verifyToken }).listen(config.port, () => {
+const samplePath = resolve(import.meta.dirname, '../../../data/samples/shop-microservices.zip');
+const sampleRepoZip = existsSync(samplePath) ? new Uint8Array(readFileSync(samplePath)) : undefined;
+
+const server = createApp(dataset, { verifyToken, sampleRepoZip }).listen(config.port, () => {
   console.log(
     `API listening on http://localhost:${config.port} (${dataset.components.length} components, ` +
       `login ${verifyToken === undefined ? 'DISABLED' : 'via Supabase'})`,

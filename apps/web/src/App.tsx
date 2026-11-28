@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ApiError, fetchGraph } from './api.js';
 import { AuthScreen, AuthSetupNeeded } from './auth/AuthScreen.js';
 import { useAuth } from './auth/AuthProvider.js';
 import { authMisconfigured, supabase } from './auth/supabase.js';
 import { Benchmark } from './screens/Benchmark.js';
 import { Evidence } from './screens/Evidence.js';
+import { apiSource, localSource, type GraphSource } from './graphSource.js';
+import { Import } from './screens/Import.js';
 import { Simulator } from './screens/Simulator.js';
 import { ErrorBox } from './ui/RiskBadge.js';
 
@@ -13,6 +15,7 @@ const TABS = [
   ['simulate', 'Simulate'],
   ['benchmark', 'Benchmark'],
   ['evidence', 'Evidence'],
+  ['import', 'Import codebase'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -56,6 +59,13 @@ function Workspace() {
       'simulate',
   );
   const graph = useQuery({ queryKey: ['graph'], queryFn: fetchGraph });
+  // An imported codebase graph replaces the hackathon data on the Simulate screen until cleared.
+  const [imported, setImported] = useState<GraphSource | null>(null);
+  const released = useMemo(
+    () => (graph.data === undefined ? null : apiSource(graph.data)),
+    [graph.data],
+  );
+  const source = imported ?? released;
 
   return (
     <div className="flex h-full flex-col">
@@ -82,10 +92,10 @@ function Workspace() {
           ))}
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-4">
-          {graph.data !== undefined && (
+          {source !== null && (
             <p className="text-xs text-slate-500">
-              {graph.data.components.length} components · {graph.data.dependencies.length}{' '}
-              dependencies
+              {source.label}: {source.graph.components.length} components ·{' '}
+              {source.graph.dependencies.length} dependencies
             </p>
           )}
           <UserMenu />
@@ -102,9 +112,34 @@ function Workspace() {
           </div>
         )}
         {graph.isPending && <p className="p-4 text-sm text-slate-500">Loading graph…</p>}
-        {graph.data !== undefined && tab === 'simulate' && <Simulator graph={graph.data} />}
+        {imported !== null && tab === 'simulate' && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-900">
+            <span>
+              Analysing the imported codebase <strong>{imported.label}</strong> (discovered graph,
+              analysed with the same engine).
+            </span>
+            <button
+              type="button"
+              className="ml-auto rounded-md border border-indigo-300 bg-white px-2 py-1 text-xs font-medium"
+              onClick={() => {
+                setImported(null);
+              }}
+            >
+              Back to hackathon data
+            </button>
+          </div>
+        )}
+        {source !== null && tab === 'simulate' && <Simulator key={source.key} source={source} />}
         {tab === 'benchmark' && <Benchmark />}
         {tab === 'evidence' && <Evidence />}
+        {tab === 'import' && (
+          <Import
+            onAnalyze={(name, dataset) => {
+              setImported(localSource(name, dataset));
+              setTab('simulate');
+            }}
+          />
+        )}
       </main>
     </div>
   );

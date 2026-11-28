@@ -28,6 +28,12 @@
 
 ## Log
 
+### 2026-11-28 17:30 IST: Codebase discovery MVP (zip upload)
+
+- Done: `packages/discovery` (readZip with zip-bomb, file-count, `..` and node_modules guards; discover: compose/manifests → components, compose + env URLs → Confirmed edges, code env/URL use → Inferred edges with Soft/Hard from try/catch fallback or circuit breaker, topics → Event edges, CODEOWNERS owners; merge with sources). Sample repo + zip. `POST /api/discover` (20 MB, application/zip), `/api/discover/sample`, `pnpm discover`. Web Import tab with review/edit/download/analyse; `graphSource.ts` runs the engine in the browser for imported graphs; per-graph layout cache.
+- Verified: scanner output equals the hand-traced sample graph (16/16 edges); output passes the workbook's schemas and referential checks; screenshots of review and imported simulation.
+- Tests: 156 Vitest ✓ (engine 90, data 19, API 31, discovery 16), 10 Playwright ✓.
+
 ### 2026-11-28 16:10 IST: Supabase login/sign-up (requested by Aditya)
 
 - Decision: login with a demo bypass (`AUTH_DISABLED=true`), overriding the brief's "no login" guidance at Aditya's request; keys in a git-ignored root `.env` (`.env.example` committed).

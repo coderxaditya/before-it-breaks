@@ -1,0 +1,7 @@
+/services/gateway/       @team-edge
+/services/auth/          @team-identity
+/services/orders/        @team-commerce
+/services/payments/      @team-billing
+/services/inventory/     @team-fulfillment
+/services/notifications/ @team-platform
+/services/analytics/     @team-data

@@ -11,7 +11,8 @@ Rubric: core functionality 6 · technical implementation 5 · integration 4 · t
 3. **Simulate** `S052 Auth incompatible` (CH032). The result is empty, and the UI explains why: three consumers, none on Auth.
 4. **Benchmark** tab: upload the workbook (or `data/samples/hand-traced-with-key.xlsx`, which scores F1 = 1.000 against a hand-traced key) and export CSV.
 5. **Combined release:** add `S006 Unavailable` and `S024 Auth incompatible`, then simulate. S027 is only Degraded under S006 alone, but High in the release because of S024, and it's flagged where the changes compound.
-6. **Evidence** tab: 105 declared edges are confirmed by telemetry and 2 are never observed. 33 Uncertain edges do carry traffic and are worth confirming first.
+6. **Import codebase** (optional, about 40 s): _Try the sample shop repo_ → 11 services and 16 dependencies found, each with its source line → _Analyze this graph_ → simulate `orders-db Unavailable`: orders, analytics and gateway High, notifications Uncertain.
+7. **Evidence** tab: 105 declared edges are confirmed by telemetry and 2 are never observed. 33 Uncertain edges do carry traffic and are worth confirming first.
 
 ## Technical implementation
 

@@ -1,8 +1,9 @@
 // Writes rehearsal inputs for benchmark mode into data/samples/.
 // The Expected sheet comes from the hand traces in docs/evaluation.md, not from the engine,
 // so scoring it is an independent check. Usage: pnpm samples
-import { writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { zipSync, type Zippable } from 'fflate';
 import * as XLSX from 'xlsx';
 
 const out = resolve(import.meta.dirname, '../data/samples');
@@ -53,4 +54,18 @@ await writeFile(
     '',
   ].join('\n'),
 );
+// The sample codebase for discovery, zipped the way GitHub's "Download ZIP" wraps a repo.
+const repo = 'shop-microservices';
+const entries: Zippable = {};
+for (const entry of await readdir(`${out}/${repo}`, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile()) continue;
+  const path = `${entry.parentPath}/${entry.name}`;
+  entries[`${repo}/${path.slice(`${out}/${repo}/`.length)}`] = new Uint8Array(await readFile(path));
+}
+// Fixed timestamps keep the zip byte-identical across runs.
+await writeFile(
+  `${out}/${repo}.zip`,
+  zipSync(entries, { mtime: new Date('2026-11-28T00:00:00Z') }),
+);
+
 console.log(`Wrote samples to ${out}`);

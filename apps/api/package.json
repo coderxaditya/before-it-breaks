@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@bib/data": "workspace:*",
+    "@bib/discovery": "workspace:*",
     "@bib/engine": "workspace:*",
     "@supabase/supabase-js": "^2.119.2",
     "express": "^5.3.0",

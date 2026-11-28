@@ -1,0 +1,57 @@
+services:
+  gateway:
+    build: ./services/gateway
+    ports: ['8080:8080']
+    environment:
+      AUTH_URL: http://auth:4000
+      ORDERS_URL: http://orders:4100
+    depends_on: [auth, orders]
+
+  auth:
+    build: ./services/auth
+    environment:
+      DATABASE_URL: postgres://auth:secret@users-db:5432/users
+    depends_on: [users-db]
+
+  orders:
+    build: ./services/orders
+    environment:
+      DATABASE_URL: postgres://orders:secret@orders-db:5432/orders
+      PAYMENTS_URL: http://payments:4200
+      INVENTORY_URL: http://inventory:5000
+      KAFKA_BROKERS: kafka:9092
+    depends_on: [orders-db, payments, inventory, kafka]
+
+  payments:
+    build: ./services/payments
+    environment:
+      AUTH_URL: http://auth:4000
+      KAFKA_BROKERS: kafka:9092
+    depends_on: [auth, kafka]
+
+  inventory:
+    build: ./services/inventory
+    environment:
+      REDIS_URL: redis://cache:6379/0
+
+  notifications:
+    build: ./services/notifications
+    environment:
+      KAFKA_BROKERS: kafka:9092
+    depends_on: [kafka]
+
+  analytics:
+    build: ./services/analytics
+    environment:
+      KAFKA_BROKERS: kafka:9092
+      ORDERS_DB_URL: postgres://reader:secret@orders-db:5432/orders
+    depends_on: [kafka, orders-db]
+
+  users-db:
+    image: postgres:16
+  orders-db:
+    image: postgres:16
+  cache:
+    image: redis:7
+  kafka:
+    image: bitnami/kafka:3.7

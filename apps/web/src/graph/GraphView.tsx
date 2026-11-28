@@ -112,6 +112,8 @@ function FitToBlastRadius({ ids, runKey }: { ids: string[]; runKey: number }) {
 
 interface GraphViewProps {
   graph: GraphResponse;
+  /** Identifies the graph, so each graph gets (and caches) its own layout. */
+  graphKey: string;
   rootIds: readonly string[];
   results: ImpactResult[] | null;
   focusedId: string | null;
@@ -121,13 +123,14 @@ interface GraphViewProps {
 
 export function GraphView({
   graph,
+  graphKey,
   rootIds,
   results,
   focusedId,
   runKey,
   onSelect,
 }: GraphViewProps) {
-  const layout = useQuery({ queryKey: ['layout'], queryFn: () => layoutGraph(graph) });
+  const layout = useQuery({ queryKey: ['layout', graphKey], queryFn: () => layoutGraph(graph) });
 
   const byId = useMemo(() => new Map((results ?? []).map((r) => [r.componentId, r])), [results]);
   // Edges on any reported path, and on the focused component's path.

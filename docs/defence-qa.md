@@ -87,11 +87,14 @@ Only a Changes sheet is needed, found by tab name or by headers; CSV works too. 
 **Security and safety?**
 Input is validated with Zod, uploads are capped at 5 MB, errors never include stack traces, helmet sets the security headers, exported cells are protected against spreadsheet formula injection, and the UI never renders uploaded data as HTML.
 
+**Does it only work on the hackathon data?**
+No. _Import codebase_ takes a zipped repository and discovers the graph: services from docker-compose or service folders, dependencies from compose `depends_on` and connection URLs (Confirmed), code that calls other services (Inferred), Kafka topics (Event edges) and shared databases. Strength comes from the code: a call inside try/catch with a fallback, or behind a circuit breaker, is Soft. The result is the same JSON format the engine already uses, so the rules and analysis are unchanged. Every edge shows the file and line it came from, and a reviewer can fix it. Honest limit: static scanning can't see URLs built at runtime, so code-only edges stay Uncertain.
+
 **Is there a login? Why Supabase?**
 Yes: email/password sign-up and sign-in through Supabase Auth, a hosted, free-tier auth service, so we don't store passwords ourselves. The API checks the Supabase access token on every request except the health check (401 without one, 503 if Supabase is unreachable). For the live demo, `AUTH_DISABLED=true` turns login off completely, so venue Wi-Fi can't break the demo. The server refuses to start with login enabled but no keys, so it never runs unprotected by accident.
 
 **Testing?**
-136 Vitest tests (engine, data parsing, API) and 7 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
+156 Vitest tests (engine, data parsing, API) and 10 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
 
 ## Limits and honesty
 

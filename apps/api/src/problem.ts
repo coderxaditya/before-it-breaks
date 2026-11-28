@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, Response } from 'express';
 import { WorkbookError } from '@bib/data';
+import { ZipError } from '@bib/discovery';
 
 /** RFC 9457 problem details. No stack traces are ever sent to the client. */
 export class HttpProblem extends Error {
@@ -49,9 +50,20 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     );
     return;
   }
+  if (error instanceof ZipError) {
+    sendProblem(res, new HttpProblem(400, 'Invalid repository upload', error.message));
+    return;
+  }
   if (isBodyParserError(error)) {
     if (error.type === 'entity.too.large') {
-      sendProblem(res, new HttpProblem(413, 'Payload too large', 'Uploads are limited to 5 MB.'));
+      sendProblem(
+        res,
+        new HttpProblem(
+          413,
+          'Payload too large',
+          'The upload is larger than allowed (5 MB for spreadsheets, 20 MB for repository zips).',
+        ),
+      );
       return;
     }
     if (error.type === 'entity.parse.failed') {

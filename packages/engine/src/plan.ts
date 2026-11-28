@@ -159,8 +159,13 @@ export function planChange(
           r.pathEdges
             .filter((e) => e.edgeRisk === 'Uncertain')
             .map((e) => {
+              // An imported codebase has no telemetry at all: say so, rather than "never observed".
               const seen =
-                e.telemetry === null ? 'never observed' : `${e.telemetry.calls} calls observed`;
+                e.telemetry !== null
+                  ? `${e.telemetry.calls} calls observed`
+                  : graph.telemetryByEdge.size === 0
+                    ? 'no telemetry available'
+                    : 'never observed';
               return `${e.edgeId} (${e.strength}/${e.evidence}, ${seen})`;
             }),
         ),
