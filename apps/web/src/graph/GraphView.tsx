@@ -112,14 +112,21 @@ function FitToBlastRadius({ ids, runKey }: { ids: string[]; runKey: number }) {
 
 interface GraphViewProps {
   graph: GraphResponse;
-  rootId: string | null;
+  rootIds: readonly string[];
   results: ImpactResult[] | null;
   focusedId: string | null;
   runKey: number;
   onSelect: (componentId: string) => void;
 }
 
-export function GraphView({ graph, rootId, results, focusedId, runKey, onSelect }: GraphViewProps) {
+export function GraphView({
+  graph,
+  rootIds,
+  results,
+  focusedId,
+  runKey,
+  onSelect,
+}: GraphViewProps) {
   const layout = useQuery({ queryKey: ['layout'], queryFn: () => layoutGraph(graph) });
 
   const byId = useMemo(() => new Map((results ?? []).map((r) => [r.componentId, r])), [results]);
@@ -142,7 +149,7 @@ export function GraphView({ graph, rootId, results, focusedId, runKey, onSelect 
     return graph.components.map((c) => {
       const result = byId.get(c.id);
       const status: Status =
-        c.id === rootId && results !== null
+        rootIds.includes(c.id) && results !== null
           ? 'root'
           : result !== undefined
             ? 'affected'
@@ -165,7 +172,7 @@ export function GraphView({ graph, rootId, results, focusedId, runKey, onSelect 
         },
       };
     });
-  }, [layout.data, graph.components, byId, rootId, results, focusedId, runKey]);
+  }, [layout.data, graph.components, byId, rootIds, results, focusedId, runKey]);
 
   const edges = useMemo<Edge[]>(
     () =>
@@ -210,8 +217,11 @@ export function GraphView({ graph, rootId, results, focusedId, runKey, onSelect 
       proOptions={{ hideAttribution: true }}
       forceColorMode="light"
     >
-      {rootId !== null && results !== null && (
-        <FitToBlastRadius ids={[rootId, ...results.map((r) => r.componentId)]} runKey={runKey} />
+      {rootIds.length > 0 && results !== null && (
+        <FitToBlastRadius
+          ids={[...rootIds, ...results.map((r) => r.componentId)]}
+          runKey={runKey}
+        />
       )}
       <Background gap={24} color="#e2e8f0" />
       <Controls showInteractive={false} />
@@ -221,7 +231,11 @@ export function GraphView({ graph, rootId, results, focusedId, runKey, onSelect 
         zoomable
         nodeColor={(n) => {
           const risk = byId.get(n.id)?.risk;
-          return n.id === rootId ? '#0f172a' : risk !== undefined ? RISK_COLOR[risk] : '#cbd5e1';
+          return rootIds.includes(n.id)
+            ? '#0f172a'
+            : risk !== undefined
+              ? RISK_COLOR[risk]
+              : '#cbd5e1';
         }}
       />
     </ReactFlow>

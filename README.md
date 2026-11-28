@@ -33,8 +33,8 @@ Deep link to a simulation: `http://localhost:5173/?component=S034&change=Unavail
 ### Checks
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test   # 114 Vitest tests (engine, data, API)
-pnpm e2e                                    # 4 Playwright flows in the installed Chrome
+pnpm typecheck && pnpm lint && pnpm test   # 122 Vitest tests (engine, data, API)
+pnpm e2e                                    # 5 Playwright flows in the installed Chrome
 pnpm format:check
 ```
 
@@ -42,9 +42,9 @@ pnpm format:check
 
 ```
 packages/engine   pure TS: model (Zod), rules R2/R4/R5, graph, analyze (traversal + explanations),
-                  plan (tests & mitigations), insights (telemetry), score (F1), benchmark runner
+                  plan (tests & mitigations), release (combined changes), insights (telemetry), score (F1), benchmark runner
 packages/data     SheetJS workbook reading, jury-input parsing, CSV/XLSX export, bundled dataset loader
-apps/api          Express 5: /api/health, /api/graph, /api/analyze, /api/benchmark, /api/telemetry-insights
+apps/api          Express 5: /api/health, /api/graph, /api/analyze, /api/release, /api/benchmark, /api/telemetry-insights
 apps/web          React + React Flow + elkjs + Motion + TanStack Query: Simulate, Benchmark, Evidence
 scripts/          ingest-xlsx, analyze-cli, make-samples, reference/trace_reference.py (independent oracle)
 e2e/              Playwright browser flows
@@ -84,7 +84,8 @@ The Rules sheet leaves a few things open. Each choice below is one setting in th
 2. **Edge risk (R4):** if strength is Unknown or evidence is Inferred → Uncertain. Otherwise Hard → High and Soft → Degraded.
 3. **Propagation (R3, R5):** a best-first ("widest path") search from the changed component through consumers, following every contract type after the first hop. A path's risk is its weakest edge. Each component is settled once, at its strongest path, so the search terminates on cycles and no reported path repeats a component.
 4. **Explain:** for each exposed component, report the risk, direct vs indirect, the path, the edge that decided the label, the rule-by-rule reasons, any equally strong alternate paths, and telemetry for every edge on the path.
-5. **Plan (never changes labels):** deterministic actions M0–M7 (contract tests, fallback checks, end-to-end paths, degradation checks, confirming uncertain links, staged rollout, owners to notify). The test-first order is risk, then criticality tier, then observed traffic.
+5. **Combined release:** several changes analysed together. Each change follows the rules on its own, and a component keeps the strongest label any single change gives it, credited to that change. Components exposed by two or more changes are flagged as compounding. Deep link: `?release=S034:Unavailable;S024:Auth%20incompatible`.
+6. **Plan (never changes labels):** deterministic actions M0–M7 (contract tests, fallback checks, end-to-end paths, degradation checks, confirming uncertain links, staged rollout, owners to notify). The test-first order is risk, then criticality tier, then observed traffic.
 
 ## Disclosure
 

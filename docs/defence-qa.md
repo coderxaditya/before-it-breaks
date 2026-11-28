@@ -63,6 +63,9 @@ It is evidence, not a rule, because no workbook rule mentions it. It shows which
 **What does "Uncertain" mean for a user?**
 "We cannot tell." The link's strength is Unknown or it was only inferred. The plan names exactly which links to confirm with their owners.
 
+**What if several changes ship together?**
+Combined release: each change is analysed with the rules on its own, and every component keeps the strongest label any single change gives it, credited to that change. We don't mix paths across changes, so every label still has one rule-backed path behind it. Components hit by two or more changes are flagged as compounding. Example: S027 is Degraded under S006 Unavailable alone, but High once S024's Auth change ships too. _Proof:_ `packages/engine/test/release.test.ts`.
+
 ## Assumptions (be upfront)
 
 | Our reading                                        | Why                                                                         | Change it in                                            |
@@ -81,13 +84,13 @@ Only a Changes sheet is needed, found by tab name or by headers; CSV works too. 
 Input is validated with Zod, uploads are capped at 5 MB, errors never include stack traces, helmet sets the security headers, exported cells are protected against spreadsheet formula injection, and the UI never renders uploaded data as HTML.
 
 **Testing?**
-114 Vitest tests (engine, data parsing, API) and 4 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
+122 Vitest tests (engine, data parsing, API) and 5 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
 
 ## Limits and honesty
 
 - **Do you predict outages?** No. This is simulated risk exposure on synthetic data (R6).
 - **Limitations:** three rule readings are our own interpretation; there's no answer key before evaluation; results are only as complete as the declared dependencies; telemetry does not upgrade an Uncertain link.
-- **What would you do next?** Confirm the rule readings with the organisers; let telemetry propose undeclared links for review; compare two changes side by side.
+- **What would you do next?** Confirm the rule readings with the organisers; let telemetry propose undeclared links for review; compare two alternative changes side by side.
 
 ## Contribution
 

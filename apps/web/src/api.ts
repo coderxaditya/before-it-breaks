@@ -8,6 +8,8 @@ import type {
   Dependency,
   EdgeTelemetry,
   ImpactResult,
+  PrioritizedComponent,
+  ReleaseAnalysis,
   Risk,
   Rule,
   TelemetryInsights,
@@ -31,6 +33,11 @@ export interface AnalyzeResponse {
   component: Component;
   results: ImpactResult[];
   plan: ChangePlan;
+}
+
+export interface ReleaseResponse extends ReleaseAnalysis {
+  testFirst: PrioritizedComponent[];
+  ownersToNotify: string[];
 }
 
 export interface SummaryRow {
@@ -94,6 +101,13 @@ export const analyze = (componentId: string, changeType: ChangeType) =>
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ componentId, changeType }),
+  });
+
+export const analyzeReleaseApi = (changes: { componentId: string; changeType: ChangeType }[]) =>
+  request<ReleaseResponse>('/api/release', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ changes }),
   });
 
 const uploadHeaders = (file: File) => ({

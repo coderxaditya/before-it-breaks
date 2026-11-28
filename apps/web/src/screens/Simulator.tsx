@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { RISKS, type ChangePlan, type ChangeType, type ImpactResult } from '@bib/engine';
-import { analyze, ApiError, downloadJson, type GraphResponse } from '../api.js';
+import { analyze, analyzeReleaseApi, ApiError, downloadJson, type GraphResponse } from '../api.js';
+import { ReleaseBuilder, ReleasePanel, releaseFromUrl } from './Release.js';
 import { GraphView } from '../graph/GraphView.js';
 import { ErrorBox, RiskBadge } from '../ui/RiskBadge.js';
 import { RISK_MEANING } from '../ui/style.js';
 
-interface Submitted {
+export interface Submitted {
   componentId: string;
   changeType: ChangeType;
 }
@@ -29,6 +30,10 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
   const [focusedId, setFocusedId] = useState<string | null>(initial?.focus ?? null);
   const [view, setView] = useState<'graph' | 'table'>('graph');
   const [runKey, setRunKey] = useState(0);
+  // Combined release: the list being built, and the list last simulated (null = single mode).
+  const [initialRelease] = useState(() => releaseFromUrl(graph));
+  const [draft, setDraft] = useState<Submitted[]>(initialRelease ?? []);
+  const [releaseRun, setReleaseRun] = useState<Submitted[] | null>(initialRelease);
 
   const query = useQuery({
     queryKey: ['analyze', submitted?.componentId, submitted?.changeType],
@@ -38,15 +43,45 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
         : analyze(submitted.componentId, submitted.changeType),
     enabled: submitted !== null,
   });
-  const results = submitted === null ? null : (query.data?.results ?? null);
+  const releaseQuery = useQuery({
+    queryKey: ['release', JSON.stringify(releaseRun)],
+    queryFn: () =>
+      releaseRun === null ? Promise.reject(new Error('no release')) : analyzeReleaseApi(releaseRun),
+    enabled: releaseRun !== null,
+  });
+  const singleResults = submitted === null ? null : (query.data?.results ?? null);
+  const releaseResults = releaseRun === null ? null : (releaseQuery.data?.results ?? null);
+  const results = releaseRun === null ? singleResults : releaseResults;
+  const rootIds =
+    releaseRun !== null
+      ? releaseRun.map((c) => c.componentId)
+      : submitted === null
+        ? []
+        : [submitted.componentId];
 
   const simulate = (next: Submitted) => {
     const url = new URL(window.location.href);
     url.searchParams.set('component', next.componentId);
     url.searchParams.set('change', next.changeType);
     url.searchParams.delete('focus');
+    url.searchParams.delete('release');
     window.history.replaceState(null, '', url);
+    setReleaseRun(null);
     setSubmitted(next);
+    setFocusedId(null);
+    setRunKey((k) => k + 1);
+  };
+
+  const simulateRelease = (changes: Submitted[]) => {
+    const url = new URL(window.location.href);
+    for (const key of ['component', 'change', 'focus']) url.searchParams.delete(key);
+    url.searchParams.set(
+      'release',
+      changes.map((c) => `${c.componentId}:${c.changeType}`).join(';'),
+    );
+    window.history.replaceState(null, '', url);
+    setSubmitted(null);
+    setReleaseRun(changes);
     setFocusedId(null);
     setRunKey((k) => k + 1);
   };
@@ -132,6 +167,13 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
           </select>
         </label>
 
+        <ReleaseBuilder
+          draft={draft}
+          current={{ componentId, changeType }}
+          onChange={setDraft}
+          onSimulate={simulateRelease}
+        />
+
         <Legend />
         <p className="text-xs text-slate-500">
           Tip: click any node in the graph to select it as the changed component.
@@ -162,7 +204,7 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
         {view === 'graph' ? (
           <GraphView
             graph={graph}
-            rootId={submitted?.componentId ?? null}
+            rootIds={rootIds}
             results={results}
             focusedId={focusedId}
             runKey={runKey}
@@ -177,23 +219,37 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
       </section>
 
       <aside className="min-h-0 overflow-y-auto bg-white p-4 lg:border-l lg:border-slate-200">
-        {submitted === null && (
+        {submitted === null && releaseRun === null && (
           <p className="text-sm text-slate-500">
             Pick a component and a change type, then simulate.
           </p>
         )}
-        {query.isFetching && <p className="text-sm text-slate-500">Analysing…</p>}
-        {query.error !== null && (
-          <ErrorBox
-            title={query.error.message}
-            problems={query.error instanceof ApiError ? query.error.problems : undefined}
+        {(query.isFetching || releaseQuery.isFetching) && (
+          <p className="text-sm text-slate-500">Analysing…</p>
+        )}
+        {[query.error, releaseQuery.error].map(
+          (error) =>
+            error !== null && (
+              <ErrorBox
+                key={error.message}
+                title={error.message}
+                problems={error instanceof ApiError ? error.problems : undefined}
+              />
+            ),
+        )}
+        {releaseRun !== null && releaseQuery.data !== undefined && !releaseQuery.isFetching && (
+          <ReleasePanel
+            graph={graph}
+            release={releaseQuery.data}
+            focusedId={focusedId}
+            onFocus={setFocusedId}
           />
         )}
-        {submitted !== null && results !== null && !query.isFetching && (
+        {submitted !== null && singleResults !== null && !query.isFetching && (
           <ResultsPanel
             graph={graph}
             submitted={submitted}
-            results={results}
+            results={singleResults}
             plan={query.data?.plan ?? null}
             focusedId={focusedId}
             onFocus={setFocusedId}

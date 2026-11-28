@@ -61,6 +61,12 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 - [x] Traffic-weighted ordering (never changes labels)
 - [x] Deterministic test & mitigation plan by risk × change type × contract
 
+### P4b: Combined release (Aditya, 2026-11-28)
+
+- [x] Engine `analyzeRelease` (strongest single-change label per component, attribution, compounding) + tests
+- [x] `POST /api/release` + tests
+- [x] Release builder and panel in Simulate, multi-root graph, `?release=` deep link, E2E
+
 ### P5: Hardening & docs
 
 - [x] Error states and edge cases (unknown ids, isolated nodes, empty results, cycles) in UI/API

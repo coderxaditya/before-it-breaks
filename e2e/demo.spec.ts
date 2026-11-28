@@ -51,3 +51,23 @@ test('benchmark mode reports a bad file instead of crashing', async ({ page }) =
   await page.getByRole('button', { name: 'Run benchmark' }).click();
   await expect(page.getByRole('alert')).toContainText('no Changes sheet found');
 });
+
+test('a combined release merges blast radii and credits the change behind each label', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Component').selectOption('S006');
+  await page.getByLabel('Change type').selectOption('Unavailable');
+  await page.getByRole('button', { name: 'Add S006 · Unavailable' }).click();
+  await page.getByLabel('Component').selectOption('S024');
+  await page.getByLabel('Change type').selectOption('Auth incompatible');
+  await page.getByRole('button', { name: 'Add S024 · Auth incompatible' }).click();
+  await page.getByRole('button', { name: 'Simulate release (2)' }).click();
+
+  await expect(page.getByText('Release of 2 change(s)')).toBeVisible();
+  await expect(page.getByText('Exposed by two or more changes:')).toBeVisible();
+  // Row names start "<risk> <id>"; other rows also mention S027 inside their paths.
+  const s027 = page.getByRole('button', { name: /^High S027 / });
+  await expect(s027).toContainText('via #2 S024 Auth incompatible');
+  await expect(s027).toContainText('Also exposed by: #1 S006 Unavailable (Degraded)');
+});

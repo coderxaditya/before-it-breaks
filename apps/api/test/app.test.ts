@@ -89,6 +89,42 @@ describe('POST /api/analyze', () => {
   });
 });
 
+describe('POST /api/release', () => {
+  it('merges several changes and names the change behind each label', async () => {
+    const res = await request(app)
+      .post('/api/release')
+      .send({
+        changes: [
+          { componentId: 'S006', changeType: 'Unavailable' },
+          { componentId: 's024', changeType: 'Auth incompatible' },
+        ],
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.results.find((r: Result) => r.componentId === 'S027')).toMatchObject({
+      risk: 'High',
+      changeIndex: 1,
+    });
+    expect(res.body.compounding).toContain('S027');
+    expect(res.body.testFirst[0].risk).toBe('High');
+  });
+
+  it('400 when the same change is listed twice', async () => {
+    const change = { componentId: 'S034', changeType: 'Unavailable' };
+    const res = await request(app)
+      .post('/api/release')
+      .send({ changes: [change, change] });
+    expect(res.status).toBe(400);
+    expect(res.body.problems[0]).toMatch(/listed twice/);
+  });
+
+  it('404 for an unknown component', async () => {
+    const res = await request(app)
+      .post('/api/release')
+      .send({ changes: [{ componentId: 'S999', changeType: 'Unavailable' }] });
+    expect(res.status).toBe(404);
+  });
+});
+
 describe('POST /api/benchmark', () => {
   it('runs a JSON batch and reports unknown components per change', async () => {
     const res = await request(app)

@@ -14,11 +14,13 @@ import {
 import {
   CHANGE_TYPES,
   analyzeChange,
+  analyzeRelease,
   buildGraph,
   edgeRisk,
   outcomesToPairs,
   pairKey,
   planChange,
+  prioritize,
   runBenchmark,
   scoreBatch,
   telemetryInsights,
@@ -46,6 +48,24 @@ const benchmarkJsonBody = z.object({
     .max(1000),
   includeRoot: z.boolean().optional(),
 });
+
+const releaseBody = z
+  .object({
+    changes: z
+      .array(
+        z.object({
+          componentId: z.string().trim().toUpperCase(),
+          changeType: z.enum(CHANGE_TYPES),
+        }),
+      )
+      .min(1)
+      .max(10),
+  })
+  .refine(
+    (b) =>
+      new Set(b.changes.map((c) => `${c.componentId}|${c.changeType}`)).size === b.changes.length,
+    { error: 'the same change is listed twice', path: ['changes'] },
+  );
 
 const formatQuery = z.enum(['json', 'csv', 'xlsx']).default('json');
 
@@ -116,6 +136,28 @@ export function createApp(dataset: Dataset): express.Express {
       results,
       plan: planChange(graph, body, results),
     });
+  });
+
+  // Several changes shipped together: per component, the strongest label any one change gives.
+  app.post('/api/release', (req, res) => {
+    const body = parse(releaseBody, req.body);
+    const unknown = body.changes.find((c) => !graph.components.has(c.componentId));
+    if (unknown !== undefined) {
+      throw new HttpProblem(
+        404,
+        'Unknown component',
+        `No component with id ${unknown.componentId}.`,
+      );
+    }
+    const analysis = analyzeRelease(graph, body.changes);
+    const ownersToNotify = [
+      ...new Set(
+        analysis.results
+          .map((r) => graph.components.get(r.componentId)?.owner)
+          .filter((o) => o !== undefined),
+      ),
+    ].sort();
+    res.json({ ...analysis, testFirst: prioritize(graph, analysis.results), ownersToNotify });
   });
 
   app.post('/api/benchmark', (req, res) => {

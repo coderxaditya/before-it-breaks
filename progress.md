@@ -28,6 +28,12 @@
 
 ## Log
 
+### 2026-11-28 14:40 IST: Combined release (brief §7 #4, chosen by Aditya)
+
+- Done: `packages/engine/src/release.ts` (each change analysed alone; per component the strongest label, credited to its change; compounding components listed), `POST /api/release` (1–10 changes, duplicates 400, unknown 404), Simulate screen release builder + panel, multiple CHANGE roots on the graph, `?release=` deep link.
+- Design: no cross-change path mixing, so every label keeps a single rule-backed path; benchmark output untouched.
+- Tests: 122 Vitest ✓ (engine 88, data 16, API 18), 5 Playwright ✓.
+
 ### 2026-11-28 14:05 IST: Hardening after push
 
 - Engine frontier is now a binary heap (`packages/engine/src/heap.ts`): 2,000-node graph 1,496 ms → 33 ms per change; all 36 practice changes still identical to the reference tracer.

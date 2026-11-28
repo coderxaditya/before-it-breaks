@@ -24,3 +24,10 @@ export {
   type PlanAction,
   type PrioritizedComponent,
 } from './plan.js';
+export {
+  analyzeRelease,
+  type Contribution,
+  type ReleaseAnalysis,
+  type ReleaseChange,
+  type ReleaseImpact,
+} from './release.js';
