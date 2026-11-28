@@ -2,11 +2,18 @@
 
 ## Status at a glance
 
-- **Phase:** P0–P5 complete. P6 (optional AI narrative / hosted deploy) not started; needs Aditya's call.
+- **Phase:** P0–P5 complete. P6 deferred by Aditya (2026-11-28): revisit only with a Gemini key and spare hours.
 - **Practice-set score:** no official key is released. Engine vs independent reference tracer: **36/36 changes identical (90 pairs, 20 empty)**, so self-consistency F1 = 1.00. Hand traces 6/6 match `docs/evaluation.md`.
 - **Works now:** everything in the demo script (`docs/checkpoint-2.md`). `pnpm dev` + `pnpm dev:web`; `pnpm analyze`; 112 Vitest + 4 Playwright pass; typecheck, lint, format clean.
-- **Blockers:** none
-- **Next 3 tasks:** Aditya rehearses the 8-minute demo → decide on P6 → (optional) binary-heap frontier if a larger graph appears
+- **Blockers:** none. Waiting on the organisers: rule readings, checkpoint times, submission deadline.
+- **Next 3 tasks:** Aditya asks the organisers the rule questions and logistics → flip any corrected setting and re-run tests → rehearse the demo
+
+## Decisions confirmed by Aditya (2026-11-28 13:40 IST)
+
+- **Rule readings** (Schema → Data + Event; High > Degraded > Uncertain; root left out of the output): keep until the organisers answer, then flip whatever they correct. Each is one setting: `FIRST_HOP_CONTRACTS` and `RISKS` order in `packages/engine`, and the `includeRoot` option.
+- **`Data incompatible`** accepted as a change type: keep (defensive against held-out input).
+- **P6** (AI narrative, hosted deploy): not now. The demo stays local, which avoids network risk in the live slot.
+- **Event logistics:** Aditya gets the checkpoint times and deadline from the organisers along with the rules answers.
 
 ## Decisions needing review
 

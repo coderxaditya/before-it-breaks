@@ -76,9 +76,11 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 - No answer key in the released data, so practice F1 can't be measured. Mitigation: rule tests, hand traces, independent reference tracer.
 - Interpretation risk (Schema mapping, root inclusion, severity order): each is one setting.
 - Jury input format unknown beyond "same schema as practice tabs": accept a Changes-only sheet as well as a full workbook.
-- Open (non-blocking): checkpoint 1/2 times, submission deadline, Gemini key availability.
+- Open (asked of organisers by Aditya): rule readings, checkpoint 1/2 times, submission deadline.
 
 ## Plan changes
+
+- 2026-11-28 13:40 IST: Aditya confirmed: keep the current rule readings until the organisers answer; keep `Data incompatible`; defer P6 (local demo only).
 
 - 2026-11-28 13:25 IST: Added Playwright E2E using the installed Chrome (no browser download) and rehearsal samples (`data/samples/`) for the unseen-test moment. P6 (AI narrative, hosted deploy) left optional: the brief makes it last priority and the app is complete without it.
 
