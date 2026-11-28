@@ -32,6 +32,7 @@ export function Benchmark() {
         >
           <input
             type="file"
+            aria-label="Benchmark input file"
             accept=".xlsx,.xls,.csv"
             onChange={(e) => {
               setFile(e.target.files?.[0] ?? null);

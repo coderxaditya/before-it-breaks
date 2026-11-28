@@ -43,6 +43,8 @@ export interface ReleaseResponse extends ReleaseAnalysis {
 }
 
 export interface DiscoverResponse {
+  /** services: separately deployed services; modules: one application's modules and imports. */
+  mode: 'services' | 'modules';
   dataset: Dataset;
   /** Component id or edge id → where it was found (file:line or compose key). */
   sources: Record<string, string[]>;
@@ -136,11 +138,11 @@ export const analyzeReleaseApi = (changes: { componentId: string; changeType: Ch
     body: JSON.stringify({ changes }),
   });
 
-export const discoverRepo = (file: File) =>
+export const discoverRepo = (zip: Uint8Array<ArrayBuffer>) =>
   request<DiscoverResponse>('/api/discover', {
     method: 'POST',
     headers: { 'content-type': 'application/zip' },
-    body: file,
+    body: new Blob([zip], { type: 'application/zip' }),
   });
 
 export const discoverSample = () =>

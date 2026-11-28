@@ -61,7 +61,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
         new HttpProblem(
           413,
           'Payload too large',
-          'The upload is larger than allowed (5 MB for spreadsheets, 20 MB for repository zips).',
+          'The upload is larger than allowed (5 MB for spreadsheets, 100 MB for repository zips).',
         ),
       );
       return;

@@ -9,11 +9,13 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@bib/discovery": "workspace:*",
     "@bib/engine": "workspace:*",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
     "@xyflow/react": "^13.0.3",
     "elkjs": "^0.12.2",
+    "fflate": "^0.8.3",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

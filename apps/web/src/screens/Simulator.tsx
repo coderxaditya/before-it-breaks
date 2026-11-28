@@ -111,6 +111,7 @@ export function Simulator({ source }: { source: GraphSource }) {
           <label className="block text-xs font-medium text-slate-600">
             Component
             <select
+              aria-label="Changed component"
               className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
               value={componentId}
               onChange={(e) => {

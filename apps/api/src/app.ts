@@ -70,8 +70,11 @@ const releaseBody = z
     { error: 'the same change is listed twice', path: ['changes'] },
   );
 
-/** Zipped repositories can be larger than spreadsheets; contents are capped separately. */
-const MAX_REPO_ZIP_BYTES = 20 * 1024 * 1024;
+/**
+ * Zipped repositories: the web app slims them in the browser first (sources only), so uploads are
+ * usually a few MB; this cap is for direct API use. Decompressed contents are capped separately.
+ */
+const MAX_REPO_ZIP_BYTES = 100 * 1024 * 1024;
 
 const formatQuery = z.enum(['json', 'csv', 'xlsx']).default('json');
 

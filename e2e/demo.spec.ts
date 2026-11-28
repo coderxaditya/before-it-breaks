@@ -26,7 +26,7 @@ test('an empty result explains why nothing is exposed', async ({ page }) => {
 
 test('benchmark mode runs the practice workbook and exports CSV', async ({ page }) => {
   await page.goto('/?tab=benchmark');
-  await page.locator('input[type=file]').setInputFiles(WORKBOOK);
+  await page.getByLabel('Benchmark input file').setInputFiles(WORKBOOK);
   await page.getByRole('button', { name: 'Run benchmark' }).click();
   await expect(page.getByText('Changes analysed')).toBeVisible();
   await expect(page.locator('tbody tr')).toHaveCount(36);
@@ -43,7 +43,7 @@ test('benchmark mode runs the practice workbook and exports CSV', async ({ page 
 
 test('benchmark mode reports a bad file instead of crashing', async ({ page }) => {
   await page.goto('/?tab=benchmark');
-  await page.locator('input[type=file]').setInputFiles({
+  await page.getByLabel('Benchmark input file').setInputFiles({
     name: 'wrong.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from('foo,bar\n1,2\n'),
@@ -56,10 +56,10 @@ test('a combined release merges blast radii and credits the change behind each l
   page,
 }) => {
   await page.goto('/');
-  await page.getByLabel('Component').selectOption('S006');
+  await page.getByLabel('Changed component').selectOption('S006');
   await page.getByLabel('Change type').selectOption('Unavailable');
   await page.getByRole('button', { name: 'Add S006 · Unavailable' }).click();
-  await page.getByLabel('Component').selectOption('S024');
+  await page.getByLabel('Changed component').selectOption('S024');
   await page.getByLabel('Change type').selectOption('Auth incompatible');
   await page.getByRole('button', { name: 'Add S024 · Auth incompatible' }).click();
   await page.getByRole('button', { name: 'Simulate release (2)' }).click();

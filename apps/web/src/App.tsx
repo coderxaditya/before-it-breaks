@@ -132,14 +132,15 @@ function Workspace() {
         {source !== null && tab === 'simulate' && <Simulator key={source.key} source={source} />}
         {tab === 'benchmark' && <Benchmark />}
         {tab === 'evidence' && <Evidence />}
-        {tab === 'import' && (
+        {/* Kept mounted (just hidden) so an upload and its review survive switching tabs. */}
+        <div className={tab === 'import' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
           <Import
             onAnalyze={(name, dataset) => {
               setImported(localSource(name, dataset));
               setTab('simulate');
             }}
           />
-        )}
+        </div>
       </main>
     </div>
   );

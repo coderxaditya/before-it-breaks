@@ -8,10 +8,13 @@ import {
   isInfra,
   normalizeName,
 } from './classify.js';
+import { discoverModules } from './modules.js';
 import type { RepoFiles } from './zip.js';
 
 /** Why each component and edge exists: file + line or config key, for the review screen. */
 export interface DiscoveryResult {
+  /** services: separately deployed services (compose, service folders); modules: one app's modules. */
+  mode: 'services' | 'modules';
   dataset: Dataset;
   sources: Record<string, string[]>;
   warnings: string[];
@@ -40,6 +43,10 @@ interface Finding {
   source: string;
 }
 
+const MAX_EXTERNAL_NOTES = 12;
+/** Folders whose manifests are never deployable services. */
+const NOT_A_SERVICE_DIR =
+  /(^|\/)(\.[^/]+|examples?|templates?|fixtures?|samples?|docs?|skills|scripts|tools|test|tests|e2e)(\/|$)/;
 const COMPOSE_FILE = /(^|\/)(docker-)?compose(\.[\w-]+)?\.ya?ml$/;
 const MANIFEST =
   /(^|\/)(package\.json|requirements\.txt|pyproject\.toml|go\.mod|pom\.xml|build\.gradle|Dockerfile)$/;
@@ -119,9 +126,15 @@ export function discover(files: RepoFiles): DiscoveryResult {
   const knownDirs = new Set(
     [...services.values()].map((s) => s.dir).filter((d) => d !== undefined),
   );
-  const manifestDirs = [...new Set([...files.keys()].filter((p) => MANIFEST.test(p)).map(dirOf))]
-    .filter((d) => d !== '' && !knownDirs.has(d))
-    .sort();
+  // With a manifest at the root, nested manifests are separate services only in a declared
+  // monorepo; otherwise they are tooling, templates or examples inside one application.
+  const rootIsApp = [...files.keys()].some((p) => MANIFEST.test(p) && !p.includes('/'));
+  const nestedAreServices = !rootIsApp || isMonorepo(files);
+  const manifestDirs = nestedAreServices
+    ? [...new Set([...files.keys()].filter((p) => MANIFEST.test(p)).map(dirOf))]
+        .filter((d) => d !== '' && !knownDirs.has(d) && !NOT_A_SERVICE_DIR.test(d))
+        .sort()
+    : [];
   for (const dir of manifestDirs) {
     // A folder nested inside another service folder belongs to that service.
     if (manifestDirs.some((other) => other !== dir && dir.startsWith(`${other}/`))) continue;
@@ -294,11 +307,55 @@ export function discover(files: RepoFiles): DiscoveryResult {
     }
   }
 
-  for (const e of [...externals].sort()) warnings.push(`external dependency not modelled: ${e}`);
+  const external = [...externals].sort();
+  for (const e of external.slice(0, MAX_EXTERNAL_NOTES))
+    warnings.push(`external dependency not modelled: ${e}`);
+  if (external.length > MAX_EXTERNAL_NOTES) {
+    warnings.push(`…and ${external.length - MAX_EXTERNAL_NOTES} more external hosts`);
+  }
+  // One application rather than a set of services: map its modules and imports instead.
+  if (services.size < 2) {
+    const only = [...services.values()][0];
+    const scope = only?.dir ?? '';
+    const scoped: RepoFiles =
+      scope === ''
+        ? files
+        : new Map(
+            [...files]
+              .filter(([p]) => p.startsWith(`${scope}/`))
+              .map(([p, t]) => [p.slice(scope.length + 1), t]),
+          );
+    const graph = discoverModules(scoped);
+    if (graph.components.length > 0) {
+      return {
+        mode: 'modules',
+        dataset: {
+          components: graph.components,
+          dependencies: graph.dependencies,
+          telemetry: [],
+          changes: [],
+          rules: [],
+        },
+        sources: graph.sources,
+        warnings: [
+          `no separate services found${only === undefined ? '' : ` (one application: ${only.id})`}; mapped its modules and their imports instead`,
+          ...warnings,
+        ],
+        stats: {
+          files: files.size,
+          codeFiles,
+          components: graph.components.length,
+          dependencies: graph.dependencies.length,
+        },
+      };
+    }
+  }
+
   const { dependencies, sources } = merge(findings, components);
   for (const s of services.values()) sources[s.id] = s.sources;
 
   return {
+    mode: 'services',
     dataset: {
       components: [...components.values()].sort((a, b) => a.id.localeCompare(b.id)),
       dependencies,
@@ -317,11 +374,29 @@ export function discover(files: RepoFiles): DiscoveryResult {
   };
 }
 
+/** npm/yarn workspaces, pnpm, turbo, nx, lerna or a Go workspace: one repo, several packages. */
+function isMonorepo(files: RepoFiles): boolean {
+  if (
+    ['pnpm-workspace.yaml', 'turbo.json', 'nx.json', 'lerna.json', 'go.work'].some((f) =>
+      files.has(f),
+    )
+  ) {
+    return true;
+  }
+  try {
+    const pkg = JSON.parse(files.get('package.json') ?? '{}') as { workspaces?: unknown };
+    return pkg.workspaces !== undefined;
+  } catch {
+    return false;
+  }
+}
+
 /** Hosts named in connection strings: http://orders:4100, postgres://u:p@db:5432/x, kafka:9092. */
 function hostsIn(text: string): string[] {
   const hosts: string[] = [];
   for (const m of text.matchAll(/[a-z][a-z0-9+.-]*:\/\/(?:[^@\s/'"`]*@)?([A-Za-z0-9._-]+)/gi)) {
-    if (m[1] !== undefined) hosts.push(m[1]);
+    // Skip placeholders like https://... in comments and docs.
+    if (m[1] !== undefined && /[A-Za-z]/.test(m[1])) hosts.push(m[1]);
   }
   // Bare host:port, as in KAFKA_BROKERS=kafka:9092 (only when the whole value looks like that).
   const bare = /^\s*([A-Za-z][A-Za-z0-9._-]*):\d{2,5}\s*$/.exec(text);

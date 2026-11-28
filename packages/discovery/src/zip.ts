@@ -6,19 +6,26 @@ export type RepoFiles = Map<string, string>;
 export class ZipError extends Error {}
 
 export interface ZipLimits {
+  /** All entries in the archive, kept or not (a repo with node_modules has tens of thousands). */
+  maxEntries: number;
+  /** Source/config files actually kept and scanned. */
   maxFiles: number;
   maxFileBytes: number;
   maxTotalBytes: number;
 }
 
 export const DEFAULT_LIMITS: ZipLimits = {
+  maxEntries: 300_000,
   maxFiles: 5000,
   maxFileBytes: 1024 * 1024,
   maxTotalBytes: 50 * 1024 * 1024,
 };
 
 const SKIP_DIRS =
-  /(^|\/)(node_modules|\.git|dist|build|vendor|__pycache__|\.venv|venv|target|coverage)\//;
+  /(^|\/)(node_modules|\.git|dist|build|out|vendor|__pycache__|\.venv|venv|target|coverage|\.next|\.nuxt|\.turbo|\.cache|\.idea|\.vscode)\//;
+// Generated or irrelevant to dependencies, and often large.
+const SKIP_FILES =
+  /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|Cargo\.lock|composer\.lock)$|\.(min\.js|map)$/;
 const TEXT_FILE =
   /(\.(ts|tsx|js|jsx|mjs|cjs|py|go|java|kt|rb|cs|php|ya?ml|json|toml|txt|env|properties|xml|gradle)|(^|\/)(Dockerfile|CODEOWNERS))$/;
 
@@ -37,26 +44,37 @@ export function readZip(
   let entries = 0;
   let declaredTotal = 0;
   let skipped = 0;
+  let kept = 0;
   const allNames: string[] = [];
   let unzipped: Record<string, Uint8Array>;
   try {
     unzipped = unzipSync(buffer, {
       filter: (file) => {
         entries += 1;
-        if (entries > limits.maxFiles) throw new ZipError(`more than ${limits.maxFiles} files`);
+        if (entries > limits.maxEntries) {
+          throw new ZipError(`more than ${limits.maxEntries} entries in the archive`);
+        }
         const name = file.name.replaceAll('\\', '/');
+        // macOS Finder adds __MACOSX/ and ._ resource-fork files to zips: never part of the repo.
+        if (/(^|\/)__MACOSX\/|(^|\/)\._[^/]*$|(^|\/)\.DS_Store$/.test(name)) {
+          skipped += 1;
+          return false;
+        }
         allNames.push(name);
         const keep =
           !name.endsWith('/') &&
           !name.startsWith('/') &&
           !name.split('/').includes('..') &&
           !SKIP_DIRS.test(name) &&
+          !SKIP_FILES.test(name) &&
           TEXT_FILE.test(name) &&
           file.originalSize <= limits.maxFileBytes;
         if (!keep) {
           skipped += 1;
           return false;
         }
+        kept += 1;
+        if (kept > limits.maxFiles) throw new ZipError(`more than ${limits.maxFiles} source files`);
         declaredTotal += file.originalSize;
         if (declaredTotal > limits.maxTotalBytes) {
           throw new ZipError(`uncompressed size exceeds ${limits.maxTotalBytes / 1024 / 1024} MB`);
