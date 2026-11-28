@@ -87,8 +87,11 @@ Only a Changes sheet is needed, found by tab name or by headers; CSV works too. 
 **Security and safety?**
 Input is validated with Zod, uploads are capped at 5 MB, errors never include stack traces, helmet sets the security headers, exported cells are protected against spreadsheet formula injection, and the UI never renders uploaded data as HTML.
 
+**Is there a login? Why Supabase?**
+Yes: email/password sign-up and sign-in through Supabase Auth, a hosted, free-tier auth service, so we don't store passwords ourselves. The API checks the Supabase access token on every request except the health check (401 without one, 503 if Supabase is unreachable). For the live demo, `AUTH_DISABLED=true` turns login off completely, so venue Wi-Fi can't break the demo. The server refuses to start with login enabled but no keys, so it never runs unprotected by accident.
+
 **Testing?**
-127 Vitest tests (engine, data parsing, API) and 5 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
+136 Vitest tests (engine, data parsing, API) and 7 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
 
 ## Limits and honesty
 

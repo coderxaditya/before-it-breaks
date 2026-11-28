@@ -1,11 +1,19 @@
 import { loadBundledDataset } from '@bib/data';
 import { createApp } from './app.js';
+import { supabaseVerifier } from './auth.js';
+import { loadConfig } from './config.js';
 
-const port = Number(process.env.PORT ?? 3000);
+const config = loadConfig();
 const dataset = await loadBundledDataset();
-const server = createApp(dataset).listen(port, () => {
+const verifyToken =
+  config.supabase === null
+    ? undefined
+    : supabaseVerifier(config.supabase.url, config.supabase.anonKey);
+
+const server = createApp(dataset, { verifyToken }).listen(config.port, () => {
   console.log(
-    `API listening on http://localhost:${port} (${dataset.components.length} components)`,
+    `API listening on http://localhost:${config.port} (${dataset.components.length} components, ` +
+      `login ${verifyToken === undefined ? 'DISABLED' : 'via Supabase'})`,
   );
 });
 

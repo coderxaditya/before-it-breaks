@@ -27,6 +27,7 @@ import {
   type ChangeOutcome,
   type Dataset,
 } from '@bib/engine';
+import { requireAuth, type AuthUser, type VerifyToken } from './auth.js';
 import { errorHandler, HttpProblem } from './problem.js';
 
 const analyzeBody = z.object({
@@ -89,8 +90,13 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 const isSpreadsheetUpload = (req: Request) =>
   req.is(['application/octet-stream', 'text/csv', 'application/vnd.*']) !== false;
 
+export interface AppOptions {
+  /** Supabase token check; omit to run without login (AUTH_DISABLED, tests). */
+  verifyToken?: VerifyToken;
+}
+
 /** Builds the HTTP app around one dataset. No listen() here, so tests drive it in-process. */
-export function createApp(dataset: Dataset): express.Express {
+export function createApp(dataset: Dataset, options: AppOptions = {}): express.Express {
   const graph = buildGraph(dataset);
   const insights = telemetryInsights(graph);
   const app = express();
@@ -106,7 +112,15 @@ export function createApp(dataset: Dataset): express.Express {
   );
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok' });
+    res.json({ status: 'ok', auth: options.verifyToken === undefined ? 'disabled' : 'supabase' });
+  });
+
+  // Everything below /api/health needs a signed-in user when login is enabled.
+  if (options.verifyToken !== undefined) app.use('/api', requireAuth(options.verifyToken));
+
+  app.get('/api/me', (_req, res) => {
+    const user = res.locals.user as AuthUser | undefined;
+    res.json({ user: user ?? null });
   });
 
   app.get('/api/graph', (_req, res) => {

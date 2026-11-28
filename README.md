@@ -10,9 +10,25 @@ Requires Node ≥ 24 and pnpm (Google Chrome only for the optional browser tests
 
 ```bash
 pnpm install
-pnpm dev            # API on http://localhost:3000 (loads data/normalized/dataset.json)
-pnpm dev:web        # web app on http://localhost:5173 (proxies /api to :3000); open it
+cp .env.example .env   # then either add your Supabase keys, or set AUTH_DISABLED=true
+pnpm dev               # API on http://localhost:3000 (loads data/normalized/dataset.json)
+pnpm dev:web           # web app on http://localhost:5173 (proxies /api to :3000); open it
 ```
+
+### Login (Supabase)
+
+Users sign up and sign in with email and password through [Supabase Auth](https://supabase.com/docs/guides/auth). One `.env` at the repo root configures both the API and the web app:
+
+| Variable            | Meaning                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`      | Supabase project URL (Settings → API)                                                    |
+| `SUPABASE_ANON_KEY` | the project's **anon / public** key. Never use the `service_role` key here               |
+| `AUTH_DISABLED`     | `true` runs with no login at all (demo bypass for offline or if Supabase is unreachable) |
+
+- **Web:** signed-out users see the sign-in / create-account screen. After sign-up, Supabase sends a confirmation email (if confirmation is on in the project). The header shows the user's email and a _Sign out_ button. If login is enabled but the keys are missing, the app shows setup instructions instead of failing.
+- **API:** every endpoint except `GET /api/health` requires `Authorization: Bearer <Supabase access token>`, verified with Supabase `getClaims` (locally against the project's JWKS for asymmetric signing keys; via the Auth server otherwise). Missing or invalid token → 401, Supabase unreachable → 503, all as problem+json. `GET /api/me` returns the signed-in user.
+- **Fail safe:** the API refuses to start if login is enabled but the keys are missing; it never silently runs unprotected. `/api/health` reports `auth: "supabase"` or `"disabled"`.
+- Only the three variables above are exposed to the browser (Vite `envPrefix` lists them exactly), so a secret added to `.env` later can't leak into the bundle.
 
 `data/normalized/dataset.json` is committed. Run `pnpm ingest` to rebuild it from `data/raw/PS04_Before_It_Breaks.xlsx`.
 
@@ -33,8 +49,8 @@ Deep link to a simulation: `http://localhost:5173/?component=S034&change=Unavail
 ### Checks
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test   # 127 Vitest tests (engine, data, API)
-pnpm e2e                                    # 5 Playwright flows in the installed Chrome
+pnpm typecheck && pnpm lint && pnpm test   # 136 Vitest tests (engine, data, API incl. auth)
+pnpm e2e                                    # 7 Playwright flows in the installed Chrome (login tested against a mocked Supabase)
 pnpm format:check
 ```
 
@@ -44,8 +60,8 @@ pnpm format:check
 packages/engine   pure TS: model (Zod), rules R2/R4/R5, graph, analyze (traversal + explanations),
                   plan (tests & mitigations), release (combined changes), insights (telemetry), score (F1), benchmark runner
 packages/data     SheetJS workbook reading, jury-input parsing, CSV/XLSX export, bundled dataset loader
-apps/api          Express 5: /api/health, /api/graph, /api/analyze, /api/release, /api/benchmark, /api/telemetry-insights
-apps/web          React + React Flow + elkjs + Motion + TanStack Query: Simulate, Benchmark, Evidence
+apps/api          Express 5: /api/health, /api/me, /api/graph, /api/analyze, /api/release, /api/benchmark, /api/telemetry-insights; Supabase token check
+apps/web          React + React Flow + elkjs + Motion + TanStack Query + supabase-js: login, Simulate, Benchmark, Evidence
 scripts/          ingest-xlsx, analyze-cli, make-samples; reference/ (independent Python tracer + exhaustive path check)
 e2e/              Playwright browser flows
 data/             raw (released workbook), normalized (validated JSON), samples (rehearsal inputs)
@@ -101,7 +117,7 @@ The Rules sheet leaves a few things open. Each choice below is one setting in th
 
 **AI-assisted development:** built with **Claude Code** (Anthropic, Claude Opus 5.5) as a coding agent under the team's direction. The agent wrote code, tests and docs, and every rule interpretation was decided by Aditya. The app itself uses **no AI model at runtime**: every risk label comes from the deterministic engine.
 
-**Third-party libraries:** TypeScript, Zod, SheetJS `xlsx` 0.20.3 (official CDN build), Express 5, helmet, React 19, @xyflow/react (React Flow), elkjs, Motion, TanStack Query, Tailwind CSS 4, Vite, Vitest, Supertest, Playwright, tsx, ESLint + typescript-eslint, Prettier.
+**Third-party libraries and services:** Supabase Auth (`@supabase/supabase-js`), TypeScript, Zod, SheetJS `xlsx` 0.20.3 (official CDN build), Express 5, helmet, React 19, @xyflow/react (React Flow), elkjs, Motion, TanStack Query, Tailwind CSS 4, Vite, Vitest, Supertest, Playwright, tsx, ESLint + typescript-eslint, Prettier.
 
 **Ideas borrowed (no code reused):** Nx "affected" (changed thing → dependents → highlight the affected subgraph); OpenTelemetry service-graph connector (edges derived from observed calls); Backstage catalog graph (component dependency views); Harness IaC blast-radius view (risk banner, risk-sorted list, graph/table toggle); Collina et al. 2023, _Evaluating the Risk of Changes in a Microservices Architecture_ (traffic-weighted risk, used here only for ordering); MICROSCOPE (ICSE 2025, find impacted interfaces to test first).
 

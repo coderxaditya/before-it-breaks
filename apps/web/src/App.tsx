@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError, fetchGraph } from './api.js';
+import { AuthScreen, AuthSetupNeeded } from './auth/AuthScreen.js';
+import { useAuth } from './auth/AuthProvider.js';
+import { authMisconfigured, supabase } from './auth/supabase.js';
 import { Benchmark } from './screens/Benchmark.js';
 import { Evidence } from './screens/Evidence.js';
 import { Simulator } from './screens/Simulator.js';
@@ -13,7 +16,40 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
+/** Login gate: with Supabase configured, the workspace is only shown to a signed-in user. */
 export function App() {
+  const { session } = useAuth();
+  if (authMisconfigured) return <AuthSetupNeeded />;
+  if (supabase !== null) {
+    if (session === undefined)
+      return <p className="p-4 text-sm text-slate-500">Checking session…</p>;
+    if (session === null) return <AuthScreen />;
+  }
+  return <Workspace />;
+}
+
+function UserMenu() {
+  const { session, signOut } = useAuth();
+  if (session === null || session === undefined) return null;
+  return (
+    <div className="flex items-center gap-2 text-xs text-slate-600">
+      <span className="max-w-48 truncate" title={session.user.email ?? undefined}>
+        {session.user.email}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          void signOut();
+        }}
+        className="rounded-md border border-slate-300 px-2 py-1 font-medium text-slate-700 hover:bg-slate-100"
+      >
+        Sign out
+      </button>
+    </div>
+  );
+}
+
+function Workspace() {
   const [tab, setTab] = useState<Tab>(
     () =>
       TABS.find(([key]) => key === new URLSearchParams(window.location.search).get('tab'))?.[0] ??
@@ -45,12 +81,15 @@ export function App() {
             </button>
           ))}
         </nav>
-        {graph.data !== undefined && (
-          <p className="ml-auto text-xs text-slate-500">
-            {graph.data.components.length} components · {graph.data.dependencies.length}{' '}
-            dependencies
-          </p>
-        )}
+        <div className="ml-auto flex flex-wrap items-center gap-4">
+          {graph.data !== undefined && (
+            <p className="text-xs text-slate-500">
+              {graph.data.components.length} components · {graph.data.dependencies.length}{' '}
+              dependencies
+            </p>
+          )}
+          <UserMenu />
+        </div>
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col">

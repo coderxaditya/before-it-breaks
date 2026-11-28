@@ -4,6 +4,8 @@ Rubric: core functionality 6 · technical implementation 5 · integration 4 · t
 
 ## Core functionality (demo order, ~3 min)
 
+> Before the live slot: set `AUTH_DISABLED=true` in `.env` unless you are showing login, so venue Wi-Fi can't block the demo. To show login, keep it `false` and sign in first (open with the sign-in screen, which takes 10 seconds).
+
 1. **Simulate** `S034 Unavailable` (practice CH036). The blast radius lights up hop by hop: three High direct consumers and one Degraded indirect consumer. Click S037 to show its path `S034 → S032 → S037`, the deciding edge L062 (Soft), each rule that fired, and the telemetry on each edge. Point out that the S032 ⇄ S037 cycle is cut.
 2. **Simulate** `S060 Auth incompatible` (CH027). One Unknown first-hop edge makes the whole subtree **Uncertain**, even though S052 → S059 is a High edge: the weakest-link rule (R5) in one picture. The plan says _confirm L094 with its owner_.
 3. **Simulate** `S052 Auth incompatible` (CH032). The result is empty, and the UI explains why: three consumers, none on Auth.

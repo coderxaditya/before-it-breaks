@@ -5,7 +5,7 @@
 - **Phase:** P0–P5 complete. P6 deferred by Aditya (2026-11-28): revisit only with a Gemini key and spare hours.
 - **Practice-set score:** no official key is released. Engine vs independent reference tracer: **36/36 changes identical (90 pairs, 20 empty)**, so self-consistency F1 = 1.00. Hand traces 6/6 match `docs/evaluation.md`.
 - **Works now:** everything in the demo script (`docs/checkpoint-2.md`). `pnpm dev` + `pnpm dev:web`; `pnpm analyze`; 114 Vitest + 4 Playwright pass; typecheck, lint, format clean.
-- **Blockers:** none. Waiting on the organisers: rule readings, checkpoint times, submission deadline.
+- **Blockers:** none. To try login live: put the Supabase URL and anon key in `.env`. Waiting on the organisers: rule readings, checkpoint times, submission deadline.
 - **Next 3 tasks:** Aditya asks the organisers the rule questions and logistics → flip any corrected setting and re-run tests → rehearse the demo
 
 ## Decisions confirmed by Aditya (2026-11-28 13:40 IST)
@@ -27,6 +27,12 @@
 6. **`data/normalized/dataset.json` will be committed**, so a fresh clone runs without re-ingesting. It's regenerated with `pnpm ingest`.
 
 ## Log
+
+### 2026-11-28 16:10 IST: Supabase login/sign-up (requested by Aditya)
+
+- Decision: login with a demo bypass (`AUTH_DISABLED=true`), overriding the brief's "no login" guidance at Aditya's request; keys in a git-ignored root `.env` (`.env.example` committed).
+- Done: `apps/api/src/{config,auth}.ts` (Zod-validated env, refuses to start with login on but no keys; Bearer token verified with Supabase `getClaims`; 401/503 problem+json; `/api/health` open and reports auth mode; `/api/me`). Web `src/auth/*` (supabase-js client, session provider, sign-in / create-account screen, confirmation notice, sign-out clears cached data, token attached to every API call and export). Vite reads only the three public variables from the root `.env`.
+- Tests: 136 Vitest ✓ (API 27 incl. 9 auth/config), 7 Playwright ✓ (2 login flows against mocked Supabase on a preview build, demo flows run with login disabled).
 
 ### 2026-11-28 15:20 IST: Final code review
 

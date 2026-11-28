@@ -27,7 +27,7 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 **Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.22 ms** total. On synthetic graphs: 500 nodes / 1,500 edges in 6 ms per change, 2,000 nodes / 6,000 edges in **33 ms**. The search frontier is a binary heap, so a change costs O(E log E); before that change, re-sorting the frontier at every step took 1.5 s at 2,000 nodes.
 
-**Tests:** 127 Vitest tests (engine 90, data 19, API 18) plus 5 Playwright browser flows. Typecheck and lint run with zero warnings.
+**Tests:** 136 Vitest tests (engine 90, data 19, API 27) plus 7 Playwright browser flows. Typecheck and lint run with zero warnings.
 
 ## Normal scenarios
 
@@ -41,19 +41,20 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 ## Failure scenarios
 
-| Input                                                    | Behaviour (verified by)                                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Change on a component with no consumers                  | empty result, explained as "no consumers" (engine, E2E)                                          |
-| Consumers exist but none use the broken contract         | empty result listing each consumer's contract (CH032; E2E)                                       |
-| Unknown component id in a batch                          | that change gets `status: error`; the rest still run (API test, CLI)                             |
-| Unknown change type, duplicate change id                 | row skipped and reported with row number and column (data tests, `data/samples/messy-input.csv`) |
-| Lower case, extra spaces, `api_incompatible`             | normalized to the workbook spelling (data test)                                                  |
-| File with no Changes sheet, or not a spreadsheet         | 400 problem+json listing the problems; UI shows them (API test, E2E)                             |
-| Upload over 5 MB                                         | 413 (API test)                                                                                   |
-| Wrong content type, malformed JSON                       | 415 / 400, no stack traces (API tests)                                                           |
-| Uploaded graph with dangling edge endpoints or bad enums | rejected as a whole, because a broken graph would make every answer wrong (data tests)           |
-| Cell text starting with `=`, `+`, `-`, `@` in exports    | prefixed so spreadsheet apps keep it as text (data test)                                         |
-| Graph cycles, self-loops, a complete graph               | terminate, and every path is simple (engine tests)                                               |
+| Input                                                                       | Behaviour (verified by)                                                                                     |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Change on a component with no consumers                                     | empty result, explained as "no consumers" (engine, E2E)                                                     |
+| Consumers exist but none use the broken contract                            | empty result listing each consumer's contract (CH032; E2E)                                                  |
+| Unknown component id in a batch                                             | that change gets `status: error`; the rest still run (API test, CLI)                                        |
+| Unknown change type, duplicate change id                                    | row skipped and reported with row number and column (data tests, `data/samples/messy-input.csv`)            |
+| Lower case, extra spaces, `api_incompatible`                                | normalized to the workbook spelling (data test)                                                             |
+| File with no Changes sheet, or not a spreadsheet                            | 400 problem+json listing the problems; UI shows them (API test, E2E)                                        |
+| Upload over 5 MB                                                            | 413 (API test)                                                                                              |
+| Wrong content type, malformed JSON                                          | 415 / 400, no stack traces (API tests)                                                                      |
+| Uploaded graph with dangling edge endpoints or bad enums                    | rejected as a whole, because a broken graph would make every answer wrong (data tests)                      |
+| Request without a session, or with an invalid/expired token (login enabled) | 401 problem+json; Supabase unreachable → 503; health check stays open (API tests, E2E with mocked Supabase) |
+| Cell text starting with `=`, `+`, `-`, `@` in exports                       | prefixed so spreadsheet apps keep it as text (data test)                                                    |
+| Graph cycles, self-loops, a complete graph                                  | terminate, and every path is simple (engine tests)                                                          |
 
 ## Limitations
 

@@ -67,6 +67,12 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 - [x] `POST /api/release` + tests
 - [x] Release builder and panel in Simulate, multi-root graph, `?release=` deep link, E2E
 
+### P4c: Supabase login (Aditya, 2026-11-28; overrides brief §5.10/§11 "no login")
+
+- [x] API: Zod config, `requireAuth` middleware with Supabase `getClaims`, `/api/me`, 401/503 problem+json, fail-safe startup, `AUTH_DISABLED` bypass + tests
+- [x] Web: supabase-js client, AuthProvider, sign-in / create-account screen, email-confirmation notice, sign-out, token on every API call, setup screen when keys missing
+- [x] E2E: login flows against a mocked Supabase on a preview build (:5174); demo flows forced to `AUTH_DISABLED`
+
 ### P5: Hardening & docs
 
 - [x] Error states and edge cases (unknown ids, isolated nodes, empty results, cycles) in UI/API

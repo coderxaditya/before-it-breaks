@@ -10,6 +10,7 @@
   "dependencies": {
     "@bib/data": "workspace:*",
     "@bib/engine": "workspace:*",
+    "@supabase/supabase-js": "^2.119.2",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
     "zod": "^4.6.7"

@@ -33,6 +33,10 @@ flowchart LR
 
 The edge `consumerId → providerId` means "the consumer relies on the provider" (R1). A change to X is propagated along **reverse** edges: X → each consumer of X → each of their consumers, and so on.
 
+## Authentication
+
+Supabase Auth (email + password). The browser signs in with `supabase-js` and sends the access token as a Bearer token; the API verifies it with `getClaims` in a middleware (`apps/api/src/auth.ts`) before every route except `/api/health`. The verifier is injected into `createApp`, so tests use a fake one and never call Supabase. `AUTH_DISABLED=true` removes the middleware and the login screen for offline demos; without it the API refuses to start unless the Supabase keys are set. Users live in Supabase; the app stores nothing about them.
+
 ## Why no database / queue / container
 
 60 components and 107 edges fit in memory. The data is read-only at runtime, so a database would add failure modes and no capability. The engine is the product; everything else is a thin shell around it.

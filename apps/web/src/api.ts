@@ -14,6 +14,7 @@ import type {
   Rule,
   TelemetryInsights,
 } from '@bib/engine';
+import { accessToken } from './auth/supabase.js';
 
 export interface GraphDependency extends Dependency {
   edgeRisk: Risk;
@@ -78,10 +79,18 @@ export class ApiError extends Error {
   }
 }
 
+/** fetch with the signed-in user's Supabase access token, when login is enabled. */
+async function authedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = await accessToken();
+  const headers = new Headers(init.headers);
+  if (token !== null) headers.set('authorization', `Bearer ${token}`);
+  return fetch(path, { ...init, headers });
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, init);
+    res = await authedFetch(path, init);
   } catch {
     throw new ApiError(0, 'The API is not reachable. Is `pnpm dev` running?', []);
   }
@@ -132,7 +141,7 @@ export const runBenchmarkUpload = (file: File) =>
 
 /** Re-runs the upload asking for a file, and saves it. */
 export async function downloadBenchmark(file: File, format: 'csv' | 'xlsx'): Promise<void> {
-  const res = await fetch(`/api/benchmark?format=${format}`, {
+  const res = await authedFetch(`/api/benchmark?format=${format}`, {
     method: 'POST',
     headers: uploadHeaders(file),
     body: file,
