@@ -28,18 +28,18 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 - [x] `packages/data` workbook reader + `scripts/ingest-xlsx.ts` → `data/normalized/dataset.json`
 - [x] Tests: real workbook counts and orientation; bad enum, unknown id, missing sheet, duplicate id
 - [x] `docs/architecture.md`, `docs/checkpoint-1.md`, `docs/evaluation.md` (5 hand traces), README with Assumptions
-- [ ] First commit (Aditya)
+- [x] First commit
 
 ### P1: Engine
 
-- [ ] `rules.ts`: R2 match table (single config incl. Schema mapping), R4 edge risk, severity order + tests per rule
-- [ ] `graph.ts`: build consumer index (provider → incoming edges) + tests
-- [ ] `analyze.ts`: R2 first hop + R3/R5 best-path search, cycle-safe, deterministic tie-breaking (shortest path, then edge id) + synthetic cycle test
-- [ ] Explanations: depth, all strongest paths (capped), deciding edge/rule, evidence (declared + telemetry)
-- [ ] Hand-trace tests: CH036, CH003, CH007, CH026 (+ CH027 contrast), CH032
-- [ ] `score.ts`: pair P/R/F1 + component-only F1, both-empty = 1 + tests
-- [ ] Differential test: commit the reference tracer's outputs for all 36 practice changes as a fixture; the engine must match
-- [ ] Practice-set run summary in `progress.md`
+- [x] `rules.ts`: R2 match table (single config incl. Schema mapping), R4 edge risk, severity order + tests per rule
+- [x] `graph.ts`: build consumer index (provider → incoming edges) + tests
+- [x] `analyze.ts`: R2 first hop + R3/R5 best-path search, cycle-safe, deterministic tie-breaking (shortest path, then edge id) + synthetic cycle test
+- [x] Explanations: depth, all strongest paths (capped), deciding edge/rule, evidence (declared + telemetry)
+- [x] Hand-trace tests: CH036, CH003, CH007, CH026 (+ CH027 contrast), CH032
+- [x] `score.ts`: pair P/R/F1 + component-only F1, both-empty = 1 + tests
+- [x] Differential test: commit the reference tracer's outputs for all 36 practice changes as a fixture; the engine must match
+- [x] Practice-set run summary in `progress.md`
 
 ### P2: API + CLI
 

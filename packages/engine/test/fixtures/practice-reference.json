@@ -1,0 +1,414 @@
+{
+  "CH001": [
+    {
+      "componentId": "S033",
+      "risk": "Degraded"
+    }
+  ],
+  "CH002": [],
+  "CH003": [
+    {
+      "componentId": "S003",
+      "risk": "High"
+    }
+  ],
+  "CH004": [],
+  "CH005": [],
+  "CH006": [],
+  "CH007": [
+    {
+      "componentId": "S001",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S003",
+      "risk": "High"
+    }
+  ],
+  "CH008": [],
+  "CH009": [
+    {
+      "componentId": "S007",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S009",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S011",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S012",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S013",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S017",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S018",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S027",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S031",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S039",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S041",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S042",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S043",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S047",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S049",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S051",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S052",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S057",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S058",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S059",
+      "risk": "Uncertain"
+    }
+  ],
+  "CH010": [
+    {
+      "componentId": "S031",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S032",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S037",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S038",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S039",
+      "risk": "High"
+    }
+  ],
+  "CH011": [
+    {
+      "componentId": "S021",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S022",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S023",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S027",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S028",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S029",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S031",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S039",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S049",
+      "risk": "Uncertain"
+    }
+  ],
+  "CH012": [],
+  "CH013": [
+    {
+      "componentId": "S001",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S007",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S008",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S009",
+      "risk": "High"
+    },
+    {
+      "componentId": "S011",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S012",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S013",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S017",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S018",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S027",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S031",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S039",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S041",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S042",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S043",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S047",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S049",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S051",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S052",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S057",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S058",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S059",
+      "risk": "Uncertain"
+    }
+  ],
+  "CH014": [],
+  "CH015": [],
+  "CH016": [],
+  "CH017": [
+    {
+      "componentId": "S041",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S042",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S043",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S047",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S049",
+      "risk": "Uncertain"
+    }
+  ],
+  "CH018": [],
+  "CH019": [],
+  "CH020": [
+    {
+      "componentId": "S048",
+      "risk": "High"
+    }
+  ],
+  "CH021": [
+    {
+      "componentId": "S031",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S032",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S037",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S038",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S039",
+      "risk": "High"
+    }
+  ],
+  "CH022": [
+    {
+      "componentId": "S057",
+      "risk": "Uncertain"
+    }
+  ],
+  "CH023": [],
+  "CH024": [],
+  "CH025": [
+    {
+      "componentId": "S039",
+      "risk": "High"
+    }
+  ],
+  "CH026": [
+    {
+      "componentId": "S051",
+      "risk": "High"
+    }
+  ],
+  "CH027": [
+    {
+      "componentId": "S052",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S057",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S058",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S059",
+      "risk": "Uncertain"
+    }
+  ],
+  "CH028": [],
+  "CH029": [],
+  "CH030": [],
+  "CH031": [
+    {
+      "componentId": "S021",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S022",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S027",
+      "risk": "High"
+    },
+    {
+      "componentId": "S028",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S029",
+      "risk": "Uncertain"
+    },
+    {
+      "componentId": "S031",
+      "risk": "High"
+    },
+    {
+      "componentId": "S039",
+      "risk": "High"
+    },
+    {
+      "componentId": "S049",
+      "risk": "Uncertain"
+    }
+  ],
+  "CH032": [],
+  "CH033": [],
+  "CH034": [],
+  "CH035": [],
+  "CH036": [
+    {
+      "componentId": "S032",
+      "risk": "High"
+    },
+    {
+      "componentId": "S037",
+      "risk": "Degraded"
+    },
+    {
+      "componentId": "S038",
+      "risk": "High"
+    },
+    {
+      "componentId": "S039",
+      "risk": "High"
+    }
+  ]
+}

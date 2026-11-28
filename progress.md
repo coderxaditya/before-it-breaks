@@ -2,21 +2,28 @@
 
 ## Status at a glance
 
-- **Phase:** P0 complete (awaiting first commit) → P1 next
-- **Practice-set score:** n/a. The released practice changes include no expected outputs. Hand traces for 5 changes are in `docs/evaluation.md`; the engine is not built yet.
-- **Works now:** `pnpm ingest` validates the workbook (60/107/600/36/6 rows). `pnpm typecheck && pnpm lint && pnpm test` pass (9 tests).
+- **Phase:** P1 complete → P2 (CLI + API) next
+- **Practice-set score:** no official key is released. Engine vs independent reference tracer: **36/36 changes identical (90 pairs, 20 empty)**, so self-consistency F1 = 1.00. Hand traces 6/6 match `docs/evaluation.md`.
+- **Works now:** ingest + validation; `analyzeChange` (R1–R5, cycle-safe, deterministic, explained); scorer (pair + component F1, micro/macro, both-empty = 1). 79 tests pass.
 - **Blockers:** none
-- **Next 3 tasks:** P1 `rules.ts` (R2/R4 + severity) → `analyze.ts` traversal with cycle test → hand-trace tests
+- **Next 3 tasks:** jury-input parser → `analyze-cli` (CSV/XLSX/JSON) → Express API
 
 ## Decisions needing review
 
 1. **`Data incompatible` accepted as a change type.** It isn't in the practice sheet, but R2 lists Data as a matchable type, so a held-out change might use it. Rejecting it would crash a valid jury file.
-2. **SheetJS installed from the official CDN tarball (0.20.3)**, not npm (`xlsx@0.18.5` on npm is unmaintained and has published advisories).
-3. **Pinned TypeScript ~6.0.3** (typescript-eslint 8 supports < 6.1) and **eslint ~10.15** (10.16.0 was published under 24 hours ago and fails pnpm's minimum-release-age policy).
-4. **Self-dependency edges are allowed** at validation time (treated as a cycle the traversal handles) rather than rejected.
-5. **`data/normalized/dataset.json` will be committed**, so a fresh clone runs without re-ingesting. It's regenerated with `pnpm ingest`.
+2. **Deterministic tie-break**: equal-risk paths prefer fewer hops, then lexicographic edge ids. Does not affect labels, only which path is shown first.
+3. **SheetJS installed from the official CDN tarball (0.20.3)**, not npm (`xlsx@0.18.5` on npm is unmaintained and has published advisories).
+4. **Pinned TypeScript ~6.0.3** (typescript-eslint 8 supports < 6.1) and **eslint ~10.15** (10.16.0 was published under 24 hours ago and fails pnpm's minimum-release-age policy).
+5. **Self-dependency edges are allowed** at validation time (treated as a cycle the traversal handles) rather than rejected.
+6. **`data/normalized/dataset.json` will be committed**, so a fresh clone runs without re-ingesting. It's regenerated with `pnpm ingest`.
 
 ## Log
+
+### 2026-11-28 12:20 IST: P1 engine complete
+
+- Done: `rules.ts` (R2 table incl. Schema → Data + Event, R4, R5 order), `graph.ts` (consumer index sorted by edge id, telemetry per edge), `analyze.ts` (best-first widest-path search; each node settled once, root never re-entered → cycles terminate; explanations with path, deciding edge, reasons, telemetry), `score.ts`. Python reference tracer (`scripts/reference/trace_reference.py`, different algorithm) → `packages/engine/test/fixtures/practice-reference.json`.
+- Tests: 79/79 ✓ (rules, direction, R2/R3, weakest/strongest, 3 cycle shapes incl. 12-node complete graph, include-root, unknown id, order-independence, 6 hand traces, 36 differential, explainability invariants, scorer).
+- Next: P2 CLI.
 
 ### 2026-11-28 11:52 IST: P0 setup complete
 

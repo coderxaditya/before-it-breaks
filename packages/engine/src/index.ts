@@ -1,2 +1,12 @@
 export * from './model.js';
 export { findDatasetProblems } from './validate.js';
+export * from './rules.js';
+export { buildGraph, pairKey, type EdgeTelemetry, type Graph } from './graph.js';
+export {
+  analyzeChange,
+  UnknownComponentError,
+  type AnalyzeOptions,
+  type ImpactResult,
+  type PathEdge,
+} from './analyze.js';
+export * from './score.js';
