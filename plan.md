@@ -43,10 +43,10 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 
 ### P2: API + CLI
 
-- [ ] Jury-input parser: accept a workbook/CSV containing at least a Changes-schema sheet; graph from the bundled dataset unless provided
-- [ ] `scripts/analyze-cli.ts --input --out` (CSV/XLSX/JSON)
-- [ ] Express app: health, graph, analyze, benchmark (upload), telemetry-insights; Zod-validated, problem+json errors
-- [ ] Supertest tests incl. malformed upload, unknown component, unknown change type
+- [x] Jury-input parser: accept a workbook/CSV containing at least a Changes-schema sheet; graph from the bundled dataset unless provided
+- [x] `scripts/analyze-cli.ts --input --out` (CSV/XLSX/JSON)
+- [x] Express app: health, graph, analyze, benchmark (upload), telemetry-insights; Zod-validated, problem+json errors
+- [x] Supertest tests incl. malformed upload, unknown component, unknown change type
 
 ### P3: Web core
 

@@ -11,3 +11,9 @@ export {
 } from './analyze.js';
 export * from './score.js';
 export { outcomesToPairs, runBenchmark, type ChangeOutcome } from './benchmark.js';
+export {
+  telemetryInsights,
+  type EdgeInsight,
+  type EvidenceClass,
+  type TelemetryInsights,
+} from './insights.js';

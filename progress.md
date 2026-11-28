@@ -2,13 +2,15 @@
 
 ## Status at a glance
 
-- **Phase:** P1 complete → P2 (CLI + API) next
+- **Phase:** P2 complete → P3 (web) next
 - **Practice-set score:** no official key is released. Engine vs independent reference tracer: **36/36 changes identical (90 pairs, 20 empty)**, so self-consistency F1 = 1.00. Hand traces 6/6 match `docs/evaluation.md`.
-- **Works now:** ingest + validation; `analyzeChange` (R1–R5, cycle-safe, deterministic, explained); scorer (pair + component F1, micro/macro, both-empty = 1). 79 tests pass.
+- **Works now:** ingest; engine; `pnpm analyze --input <file> --out x.csv|xlsx|json` (Changes-only CSV or full workbook, optional Expected sheet → F1); API on :3000 (`pnpm dev`): health, graph, analyze, benchmark (JSON or raw upload, ?format=csv|xlsx), telemetry-insights. 103 tests pass.
 - **Blockers:** none
-- **Next 3 tasks:** jury-input parser → `analyze-cli` (CSV/XLSX/JSON) → Express API
+- **Next 3 tasks:** web shell → graph explorer → change simulator + benchmark screen
 
 ## Decisions needing review
+
+0. **Uploads are sent as the raw request body** (octet-stream / text/csv), not multipart, which avoids a multer dependency. The web app sends `file` directly with fetch.
 
 1. **`Data incompatible` accepted as a change type.** It isn't in the practice sheet, but R2 lists Data as a matchable type, so a held-out change might use it. Rejecting it would crash a valid jury file.
 2. **Deterministic tie-break**: equal-risk paths prefer fewer hops, then lexicographic edge ids. Does not affect labels, only which path is shown first.
@@ -18,6 +20,12 @@
 6. **`data/normalized/dataset.json` will be committed**, so a fresh clone runs without re-ingesting. It's regenerated with `pnpm ingest`.
 
 ## Log
+
+### 2026-11-28 12:40 IST: P2 CLI + API complete
+
+- Done: `parseJuryInput` (Changes sheet found by tab name or headers; enum spelling normalized; bad rows skipped with row + column; duplicates; optional own graph, validated strictly; optional Expected key). Exports CSV/XLSX/JSON with formula-injection guard. Express 5 app with helmet, Zod-validated bodies, problem+json errors (400/404/413/415), 5 MB upload cap, graceful shutdown. Telemetry insights (declared+observed 105, declared-only 2, observed-only 0).
+- Tests: 103/103 ✓ (15 Supertest).
+- Next: P3 web.
 
 ### 2026-11-28 12:20 IST: P1 engine complete
 
