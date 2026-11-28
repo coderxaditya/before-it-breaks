@@ -81,6 +81,13 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 - [x] Web Import tab: upload or sample → review/edit → download JSON or analyse; engine runs in the browser on imported graphs
 - [x] Tests: discovery 16, API +4, E2E +3
 
+### P4e: Real-repo import (Aditya, 2026-11-28)
+
+- [x] Drop zone (click or drag), auto-scan on choose, clear errors, import kept across tab switches, graph JSON re-upload
+- [x] Browser-side slimming (≤ 1.5 GB zip → sources only), server cap 100 MB, entry vs source-file limits, lockfiles and macOS artifacts skipped
+- [x] Module mode for single applications (imports, aliases, Python packages, SDK externals, fan-in criticality); monorepo-gated nested services
+- [x] Verified on a real 567 MB repo; tests: discovery 23, E2E 13
+
 ### P5: Hardening & docs
 
 - [x] Error states and edge cases (unknown ids, isolated nodes, empty results, cycles) in UI/API

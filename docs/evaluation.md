@@ -27,7 +27,7 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 **Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.22 ms** total. On synthetic graphs: 500 nodes / 1,500 edges in 6 ms per change, 2,000 nodes / 6,000 edges in **33 ms**. The search frontier is a binary heap, so a change costs O(E log E); before that change, re-sorting the frontier at every step took 1.5 s at 2,000 nodes.
 
-**Tests:** 156 Vitest tests (engine 90, data 19, API 31, discovery 16) plus 10 Playwright browser flows. Typecheck and lint run with zero warnings.
+**Tests:** 163 Vitest tests (engine 90, data 19, API 31, discovery 23) plus 13 Playwright browser flows. Typecheck and lint run with zero warnings.
 
 ## Normal scenarios
 
@@ -59,6 +59,8 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 ## Codebase discovery (sample repository)
 
 The sample `data/samples/shop-microservices` was traced by hand before the scanner was written: 11 components and 16 dependencies, with the expected contract, strength and evidence for each. The scanner reproduces all 16 exactly (`packages/discovery/test/discover.test.ts`), including the soft `orders → inventory` call (try/catch with a cached fallback), the hard `orders → payments` call (a failed charge throws), the Kafka topic edges and the shared `orders-db`. It also flags the external payment provider instead of inventing a component. Zip safety is tested: wrapper-folder stripping, `node_modules`/`.git`/`..` skipped, zip bomb and file-count limits refused, non-zip input rejected.
+
+**Real-world run.** A real 567 MB Next.js repository zip (64,145 entries, mostly `node_modules` and `.git`) was slimmed in the browser to a 1.2 MB upload of 404 source files and scanned end to end in about 1.5 s. Being a single application, it ran in module mode: 8 modules, 10 import dependencies; an API change to `lib` exposes 5 modules, all High. Two defects found on it were fixed: macOS `__MACOSX/` entries (they also broke wrapper-folder detection) and nested tooling `package.json` files being mistaken for services (now only counted in a declared monorepo).
 
 ## Limitations
 

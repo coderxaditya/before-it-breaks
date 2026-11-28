@@ -28,6 +28,13 @@
 
 ## Log
 
+### 2026-11-28 19:10 IST: Real-repo import fixes (Aditya's screenshots)
+
+- Problems seen: Scan button disabled until a file was picked and the file input looked like plain text; a real repo zip hit the 20 MB cap; the import was lost on tab switch.
+- Done: drop zone + "Choose a file…" button, scan starts on choose/drop, phase text, client-side checks; Import stays mounted; graph `.json` can be loaded back. Browser slims zips (≤ 1.5 GB) to source/config files before upload; server cap 100 MB; zip limits split into total entries (300k) and kept source files (5k); lockfiles, `.min.js`, maps, `__MACOSX`, `._*` skipped. New module mode for single applications; nested manifests count as services only in a declared monorepo; placeholder hosts ignored; external-host notes capped.
+- Verified: real 567 MB Next.js repo → 1.2 MB upload → module graph (8 modules, 10 imports) in ~1.5 s through browser + API; screenshots of drop zone, review and simulation.
+- Tests: 163 Vitest ✓ (discovery 23), 13 Playwright ✓.
+
 ### 2026-11-28 17:30 IST: Codebase discovery MVP (zip upload)
 
 - Done: `packages/discovery` (readZip with zip-bomb, file-count, `..` and node_modules guards; discover: compose/manifests → components, compose + env URLs → Confirmed edges, code env/URL use → Inferred edges with Soft/Hard from try/catch fallback or circuit breaker, topics → Event edges, CODEOWNERS owners; merge with sources). Sample repo + zip. `POST /api/discover` (20 MB, application/zip), `/api/discover/sample`, `pnpm discover`. Web Import tab with review/edit/download/analyse; `graphSource.ts` runs the engine in the browser for imported graphs; per-graph layout cache.
