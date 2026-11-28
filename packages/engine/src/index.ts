@@ -10,3 +10,4 @@ export {
   type PathEdge,
 } from './analyze.js';
 export * from './score.js';
+export { outcomesToPairs, runBenchmark, type ChangeOutcome } from './benchmark.js';

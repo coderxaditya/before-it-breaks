@@ -1,6 +1,16 @@
 import * as XLSX from 'xlsx';
 import type { z } from 'zod';
 import {
+  CALL_STATUSES,
+  CHANGE_TYPES,
+  COMPONENT_TYPES,
+  CONTRACT_TYPES,
+  CRITICALITIES,
+  DOMAINS,
+  EVIDENCE,
+  RISKS,
+  STRENGTHS,
+  URGENCIES,
   changeSchema,
   componentSchema,
   dependencySchema,
@@ -21,9 +31,20 @@ export class WorkbookError extends Error {
   }
 }
 
+/** Upload cap; the released workbook is 43 KB. */
+export const MAX_WORKBOOK_BYTES = 5 * 1024 * 1024;
+
 /** Reads every sheet of an .xlsx/.csv buffer into header-keyed rows. Blank cells become absent. */
 export function readSheets(buffer: Uint8Array): Sheets {
-  const workbook = XLSX.read(buffer, { type: 'array' });
+  if (buffer.byteLength > MAX_WORKBOOK_BYTES) {
+    throw new WorkbookError([`file is larger than ${MAX_WORKBOOK_BYTES / 1024 / 1024} MB`]);
+  }
+  let workbook: XLSX.WorkBook;
+  try {
+    workbook = XLSX.read(buffer, { type: 'array', dense: true });
+  } catch {
+    throw new WorkbookError(['file is not a readable .xlsx or .csv workbook']);
+  }
   const sheets: Sheets = {};
   for (const name of workbook.SheetNames) {
     const sheet = workbook.Sheets[name];
@@ -33,7 +54,7 @@ export function readSheets(buffer: Uint8Array): Sheets {
 }
 
 // Workbook column → model field, per sheet. The left-hand names are the workbook's headers.
-const COLUMNS = {
+export const COLUMNS = {
   Components: {
     component_id: 'id',
     name: 'name',
@@ -68,46 +89,116 @@ const COLUMNS = {
     urgency: 'urgency',
   },
   Rules: { rule: 'id', description: 'description' },
+  /** Not in the released workbook: an answer key we can score against (change, component, risk). */
+  Expected: { change_id: 'changeId', component_id: 'componentId', risk: 'risk' },
 } as const;
 
-type SheetName = keyof typeof COLUMNS;
+export type SheetName = keyof typeof COLUMNS;
+
+/** Columns a sheet must have to be recognised when its tab name differs (e.g. a CSV). */
+const KEY_COLUMNS: Record<SheetName, string[]> = {
+  Components: ['component_id', 'domain', 'criticality'],
+  Dependencies: ['consumer_id', 'provider_id', 'contract_type', 'strength'],
+  Telemetry: ['observation_id', 'consumer_id', 'provider_id', 'calls'],
+  Changes: ['change_id', 'component_id', 'change_type'],
+  Rules: ['rule', 'description'],
+  Expected: ['change_id', 'component_id', 'risk'],
+};
+
+// Enum fields are matched case- and separator-insensitively ("api_incompatible" → "API incompatible"),
+// then stored with the workbook's exact spelling. Anything still unknown fails validation.
+const ENUM_FIELDS: Record<string, readonly string[]> = {
+  domain: DOMAINS,
+  type: COMPONENT_TYPES,
+  criticality: CRITICALITIES,
+  contractType: CONTRACT_TYPES,
+  strength: STRENGTHS,
+  evidence: EVIDENCE,
+  status: CALL_STATUSES,
+  changeType: CHANGE_TYPES,
+  urgency: URGENCIES,
+  risk: RISKS,
+};
+const ID_FIELDS = new Set(['componentId', 'consumerId', 'providerId']);
+
+const loose = (value: string) => value.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+
+function normalizeHeader(header: string): string {
+  return header.trim().toLowerCase().replace(/[\s-]+/g, '_');
+}
+
+function normalizeValue(field: string, value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const text = value.trim();
+  if (text === '') return undefined;
+  const allowed = ENUM_FIELDS[field];
+  if (allowed !== undefined) return allowed.find((v) => loose(v) === loose(text)) ?? text;
+  if (ID_FIELDS.has(field)) return text.toUpperCase();
+  return text;
+}
 
 function mapRow(sheet: SheetName, row: Record<string, unknown>): Record<string, unknown> {
   const columns: Record<string, string> = COLUMNS[sheet];
   const out: Record<string, unknown> = {};
   for (const [column, value] of Object.entries(row)) {
-    const field = columns[column.trim()];
+    const field = columns[normalizeHeader(column)];
     if (field === undefined) continue;
-    out[field] = typeof value === 'string' ? value.trim() : value;
+    const normalized = normalizeValue(field, value);
+    if (normalized !== undefined) out[field] = normalized;
   }
   return out;
+}
+
+/** Finds a sheet by tab name (case-insensitive), else by its header row. */
+export function findSheet(sheets: Sheets, sheet: SheetName): SheetRows | undefined {
+  const byName = Object.entries(sheets).find(([name]) => name.trim().toLowerCase() === sheet.toLowerCase());
+  if (byName !== undefined) return byName[1];
+  return Object.values(sheets).find((rows) => {
+    const headers = new Set(Object.keys(rows[0] ?? {}).map(normalizeHeader));
+    return KEY_COLUMNS[sheet].every((column) => headers.has(column));
+  });
 }
 
 /**
  * Validates one sheet with its Zod schema. Errors name the sheet, the spreadsheet row
  * (header is row 1) and the field, so a bad jury file gets a fixable message, not a crash.
+ * Each returned row keeps its spreadsheet row number for later messages.
  */
-function parseSheet<T>(
+export function parseSheet<T>(
   sheets: Sheets,
   sheet: SheetName,
   schema: z.ZodType<T>,
   problems: string[],
 ): T[] {
-  const rows = sheets[sheet];
+  return parseSheetRows(sheets, sheet, schema, problems).map((r) => r.value);
+}
+
+export function parseSheetRows<T>(
+  sheets: Sheets,
+  sheet: SheetName,
+  schema: z.ZodType<T>,
+  problems: string[],
+): { row: number; value: T }[] {
+  const rows = findSheet(sheets, sheet);
   if (rows === undefined) {
     problems.push(`missing sheet "${sheet}"`);
     return [];
   }
-  const parsed: T[] = [];
-  rows.forEach((row, index) => {
-    const result = schema.safeParse(mapRow(sheet, row));
+  // Report problems by the workbook's column name, which is what the person fixing the file sees.
+  const columnOf: Record<string, string> = Object.fromEntries(
+    Object.entries(COLUMNS[sheet]).map(([column, field]) => [field, column]),
+  );
+  const parsed: { row: number; value: T }[] = [];
+  rows.forEach((raw, index) => {
+    const result = schema.safeParse(mapRow(sheet, raw));
     if (result.success) {
-      parsed.push(result.data);
+      parsed.push({ row: index + 2, value: result.data });
       return;
     }
     for (const issue of result.error.issues) {
-      const field = issue.path.join('.') || 'row';
-      problems.push(`${sheet} row ${index + 2} ${field}: ${issue.message}`);
+      const field = String(issue.path[0] ?? '');
+      const column = columnOf[field] ?? (field || 'row');
+      problems.push(`${sheet} row ${index + 2} ${column}: ${issue.message}`);
     }
   });
   return parsed;

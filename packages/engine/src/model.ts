@@ -116,3 +116,12 @@ export interface Dataset {
   changes: ChangeRequest[];
   rules: Rule[];
 }
+
+/** The normalized dataset file (data/normalized/dataset.json), re-validated when loaded. */
+export const datasetSchema = z.object({
+  components: z.array(componentSchema),
+  dependencies: z.array(dependencySchema),
+  telemetry: z.array(telemetrySchema),
+  changes: z.array(changeSchema),
+  rules: z.array(ruleSchema),
+});
