@@ -1,0 +1,135 @@
+import type {
+  BatchScore,
+  ChangeOutcome,
+  ChangeRequest,
+  ChangeType,
+  Component,
+  Dependency,
+  EdgeTelemetry,
+  ImpactResult,
+  Risk,
+  Rule,
+  TelemetryInsights,
+} from '@bib/engine';
+
+export interface GraphDependency extends Dependency {
+  edgeRisk: Risk;
+  telemetry: EdgeTelemetry | null;
+}
+
+export interface GraphResponse {
+  components: Component[];
+  dependencies: GraphDependency[];
+  changes: ChangeRequest[];
+  rules: Rule[];
+  changeTypes: ChangeType[];
+}
+
+export interface AnalyzeResponse {
+  change: { componentId: string; changeType: ChangeType };
+  component: Component;
+  results: ImpactResult[];
+}
+
+export interface SummaryRow {
+  change_id: string;
+  changed_component: string;
+  change_type: string;
+  status: string;
+  affected: number;
+  high: number;
+  degraded: number;
+  uncertain: number;
+  error: string;
+}
+
+export interface BenchmarkResponse {
+  graphSource: 'input' | 'bundled';
+  skipped: string[];
+  score: BatchScore | null;
+  summary: SummaryRow[];
+  outcomes: ChangeOutcome[];
+}
+
+/** A problem+json error from the API, kept whole so the UI can list every problem. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly title: string,
+    readonly problems: string[],
+  ) {
+    super(title);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, init);
+  } catch {
+    throw new ApiError(0, 'The API is not reachable. Is `pnpm dev` running?', []);
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as {
+      title?: string;
+      detail?: string;
+      problems?: string[];
+    };
+    throw new ApiError(
+      res.status,
+      body.title ?? `Request failed (${res.status})`,
+      body.problems ?? (body.detail === undefined ? [] : [body.detail]),
+    );
+  }
+  return (await res.json()) as T;
+}
+
+export const fetchGraph = () => request<GraphResponse>('/api/graph');
+export const fetchInsights = () => request<TelemetryInsights>('/api/telemetry-insights');
+
+export const analyze = (componentId: string, changeType: ChangeType) =>
+  request<AnalyzeResponse>('/api/analyze', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ componentId, changeType }),
+  });
+
+const uploadHeaders = (file: File) => ({
+  'content-type': file.name.toLowerCase().endsWith('.csv')
+    ? 'text/csv'
+    : 'application/octet-stream',
+});
+
+export const runBenchmarkUpload = (file: File) =>
+  request<BenchmarkResponse>('/api/benchmark', {
+    method: 'POST',
+    headers: uploadHeaders(file),
+    body: file,
+  });
+
+/** Re-runs the upload asking for a file, and saves it. */
+export async function downloadBenchmark(file: File, format: 'csv' | 'xlsx'): Promise<void> {
+  const res = await fetch(`/api/benchmark?format=${format}`, {
+    method: 'POST',
+    headers: uploadHeaders(file),
+    body: file,
+  });
+  if (!res.ok) throw new ApiError(res.status, 'Export failed', []);
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `results.${format}`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export function downloadJson(data: unknown, name: string): void {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}

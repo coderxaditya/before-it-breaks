@@ -9,6 +9,8 @@
   "scripts": {
     "ingest": "tsx scripts/ingest-xlsx.ts",
     "dev": "pnpm --filter @bib/api dev",
+    "dev:web": "pnpm --filter @bib/web dev",
+    "build:web": "pnpm --filter @bib/web build",
     "analyze": "tsx scripts/analyze-cli.ts",
     "typecheck": "tsc -p tsconfig.json && pnpm -r --parallel typecheck",
     "lint": "eslint . --max-warnings 0",

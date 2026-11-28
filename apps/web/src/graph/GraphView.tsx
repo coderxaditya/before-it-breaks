@@ -1,0 +1,228 @@
+import {
+  Background,
+  Controls,
+  Handle,
+  MarkerType,
+  MiniMap,
+  Position,
+  ReactFlow,
+  useReactFlow,
+  type Edge,
+  type Node,
+  type NodeProps,
+} from '@xyflow/react';
+import { useQuery } from '@tanstack/react-query';
+import { motion } from 'motion/react';
+import { memo, useEffect, useMemo } from 'react';
+import type { ImpactResult, Risk } from '@bib/engine';
+import type { GraphResponse } from '../api.js';
+import { DOMAIN_COLOR, RISK_COLOR, STRENGTH_DASH } from '../ui/style.js';
+import { layoutGraph, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
+
+type Status = 'idle' | 'root' | 'affected' | 'dimmed';
+
+interface ComponentNodeData extends Record<string, unknown> {
+  id: string;
+  name: string;
+  domain: string;
+  status: Status;
+  risk: Risk | null;
+  depth: number;
+  focused: boolean;
+  runKey: number;
+}
+
+type ComponentNode = Node<ComponentNodeData, 'component'>;
+
+/** Hop-by-hop reveal: each extra hop lights up a beat later. */
+const HOP_DELAY_S = 0.35;
+
+const ComponentNodeView = memo(function ComponentNodeView({ data }: NodeProps<ComponentNode>) {
+  const accent =
+    data.status === 'root' ? '#0f172a' : data.risk !== null ? RISK_COLOR[data.risk] : '#cbd5e1';
+  return (
+    <motion.div
+      key={data.runKey}
+      initial={false}
+      animate={{
+        opacity: data.status === 'dimmed' ? 0.28 : 1,
+        scale: data.status === 'affected' || data.status === 'root' ? [1, 1.08, 1] : 1,
+      }}
+      transition={{
+        delay: data.status === 'affected' ? data.depth * HOP_DELAY_S : 0,
+        duration: 0.4,
+      }}
+      style={{
+        width: NODE_WIDTH,
+        height: NODE_HEIGHT,
+        borderColor: accent,
+        borderWidth: data.status === 'idle' || data.status === 'dimmed' ? 1 : 2.5,
+        boxShadow: data.focused ? `0 0 0 4px ${accent}33` : undefined,
+      }}
+      className="flex items-stretch overflow-hidden rounded-md border bg-white text-left"
+      title={`${data.id} ${data.name} (${data.domain})`}
+    >
+      <Handle type="target" position={Position.Left} />
+      <span
+        className="w-1.5 shrink-0"
+        style={{ background: DOMAIN_COLOR[data.domain] ?? '#94a3b8' }}
+      />
+      <span className="flex min-w-0 flex-1 flex-col justify-center px-2">
+        <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-slate-900">
+          {data.id}
+          {data.status === 'root' && (
+            <span className="rounded bg-slate-900 px-1 text-[9px] text-white">CHANGE</span>
+          )}
+          {data.risk !== null && (
+            <span
+              className="rounded px-1 text-[9px] font-bold text-white"
+              style={{ background: RISK_COLOR[data.risk] }}
+            >
+              {data.risk.toUpperCase()}
+            </span>
+          )}
+        </span>
+        <span className="truncate text-[11px] text-slate-500">{data.name}</span>
+      </span>
+      <Handle type="source" position={Position.Right} />
+    </motion.div>
+  );
+});
+
+const nodeTypes = { component: ComponentNodeView };
+
+/** After each simulation, zoom to the changed component and everything it exposes. */
+function FitToBlastRadius({ ids, runKey }: { ids: string[]; runKey: number }) {
+  const { fitView } = useReactFlow();
+  // A string key keeps the effect from re-running on every render (ids is a new array each time).
+  const key = `${runKey}:${ids.join(',')}`;
+  useEffect(() => {
+    void fitView({
+      nodes: key
+        .split(':')[1]
+        ?.split(',')
+        .map((id) => ({ id })),
+      duration: 600,
+      padding: 0.25,
+      maxZoom: 1.2,
+    });
+  }, [key, fitView]);
+  return null;
+}
+
+interface GraphViewProps {
+  graph: GraphResponse;
+  rootId: string | null;
+  results: ImpactResult[] | null;
+  focusedId: string | null;
+  runKey: number;
+  onSelect: (componentId: string) => void;
+}
+
+export function GraphView({ graph, rootId, results, focusedId, runKey, onSelect }: GraphViewProps) {
+  const layout = useQuery({ queryKey: ['layout'], queryFn: () => layoutGraph(graph) });
+
+  const byId = useMemo(() => new Map((results ?? []).map((r) => [r.componentId, r])), [results]);
+  // Edges on any reported path, and on the focused component's path.
+  const pathEdges = useMemo(
+    () => new Set((results ?? []).flatMap((r) => r.pathEdges.map((e) => e.edgeId))),
+    [results],
+  );
+  const focusedEdges = useMemo(
+    () =>
+      new Set(
+        focusedId === null ? [] : (byId.get(focusedId)?.pathEdges.map((e) => e.edgeId) ?? []),
+      ),
+    [byId, focusedId],
+  );
+
+  const nodes = useMemo<ComponentNode[]>(() => {
+    const positions = layout.data;
+    if (positions === undefined) return [];
+    return graph.components.map((c) => {
+      const result = byId.get(c.id);
+      const status: Status =
+        c.id === rootId && results !== null
+          ? 'root'
+          : result !== undefined
+            ? 'affected'
+            : results !== null
+              ? 'dimmed'
+              : 'idle';
+      return {
+        id: c.id,
+        type: 'component',
+        position: positions[c.id] ?? { x: 0, y: 0 },
+        data: {
+          id: c.id,
+          name: c.name,
+          domain: c.domain,
+          status,
+          risk: result?.risk ?? null,
+          depth: result?.depth ?? 0,
+          focused: focusedId === c.id,
+          runKey,
+        },
+      };
+    });
+  }, [layout.data, graph.components, byId, rootId, results, focusedId, runKey]);
+
+  const edges = useMemo<Edge[]>(
+    () =>
+      graph.dependencies.map((d) => {
+        const onPath = pathEdges.has(d.id);
+        const focused = focusedEdges.has(d.id);
+        const color = onPath ? RISK_COLOR[d.edgeRisk] : results === null ? '#94a3b8' : '#e2e8f0';
+        return {
+          id: d.id,
+          source: d.providerId,
+          target: d.consumerId,
+          animated: focused,
+          label: focused ? `${d.id} ${d.contractType}` : undefined,
+          markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
+          style: {
+            stroke: color,
+            strokeWidth: focused ? 3 : onPath ? 2 : 1,
+            strokeDasharray: STRENGTH_DASH[d.strength],
+          },
+          zIndex: onPath ? 1 : 0,
+        };
+      }),
+    [graph.dependencies, pathEdges, focusedEdges, results],
+  );
+
+  if (layout.isError) return <p className="p-4 text-sm text-red-700">Layout failed.</p>;
+  if (layout.data === undefined)
+    return <p className="p-4 text-sm text-slate-500">Laying out graph…</p>;
+
+  return (
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      nodeTypes={nodeTypes}
+      nodesDraggable={false}
+      nodesConnectable={false}
+      fitView
+      minZoom={0.15}
+      onNodeClick={(_event, node) => {
+        onSelect(node.id);
+      }}
+      proOptions={{ hideAttribution: true }}
+      forceColorMode="light"
+    >
+      {rootId !== null && results !== null && (
+        <FitToBlastRadius ids={[rootId, ...results.map((r) => r.componentId)]} runKey={runKey} />
+      )}
+      <Background gap={24} color="#e2e8f0" />
+      <Controls showInteractive={false} />
+      <MiniMap
+        pannable
+        zoomable
+        nodeColor={(n) => {
+          const risk = byId.get(n.id)?.risk;
+          return n.id === rootId ? '#0f172a' : risk !== undefined ? RISK_COLOR[risk] : '#cbd5e1';
+        }}
+      />
+    </ReactFlow>
+  );
+}

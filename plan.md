@@ -50,14 +50,14 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 
 ### P3: Web core
 
-- [ ] Vite + React + Tailwind + TanStack Query shell
-- [ ] Graph explorer (React Flow + elkjs, domain colours, edge styles by strength)
-- [ ] Change simulator (hop-by-hop animation, risk banner, sorted list, paths, rule, graph/table toggle)
-- [ ] Benchmark mode (upload → table → export)
+- [x] Vite + React + Tailwind + TanStack Query shell
+- [x] Graph explorer (React Flow + elkjs, domain colours, edge styles by strength)
+- [x] Change simulator (hop-by-hop animation, risk banner, sorted list, paths, rule, graph/table toggle)
+- [x] Benchmark mode (upload → table → export)
 
 ### P4: Innovation
 
-- [ ] Telemetry evidence per edge (calls, Timeout/Retry share) + insights screen
+- [x] Telemetry evidence per edge (calls, Timeout/Retry share) + insights screen
 - [ ] Traffic-weighted ordering (never changes labels)
 - [ ] Deterministic test & mitigation plan by risk × change type × contract
 

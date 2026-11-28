@@ -29,6 +29,20 @@ export default defineConfig(
     },
   },
   {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      // Dependency data comes from an uploaded file: render it as text, never as HTML.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'Render data as text, never as raw HTML.',
+        },
+      ],
+    },
+  },
+  {
     // The engine is pure (brief §5.2): no I/O, no clock, no randomness, no console.
     files: ['packages/engine/src/**/*.ts'],
     rules: {
