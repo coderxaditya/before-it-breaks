@@ -52,7 +52,7 @@ data/             raw (released workbook), normalized (validated JSON), samples 
 docs/             data-notes, architecture, checkpoint-1, checkpoint-2, evaluation
 ```
 
-Architecture and data model: `docs/architecture.md`. Evaluation, metrics and limitations: `docs/evaluation.md`.
+Architecture and data model: `docs/architecture.md`. Defence Q&A: `docs/defence-qa.md`. Evaluation, metrics and limitations: `docs/evaluation.md`.
 
 ## Rules implemented (from the workbook's Rules sheet)
 
