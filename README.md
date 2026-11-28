@@ -89,9 +89,17 @@ The Rules sheet leaves a few things open. Each choice below is one setting in th
 
 ## Disclosure
 
-**Team and roles:** Aditya Bahuguna (solo): product, scope and rule decisions; review of all code and docs.
+**Team and roles:**
 
-**AI-assisted development:** built with **Claude Code** (Anthropic, Claude Opus 5.5) as a coding agent under Aditya's direction. The agent wrote code, tests and docs, and every rule interpretation was decided by Aditya. The app itself uses **no AI model at runtime**: every risk label comes from the deterministic engine.
+| Member           | Role                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| Aditya Bahuguna  | Team lead: product, scope and rule-interpretation decisions; review of all code and docs |
+| Prapti Bhandari  | _to be filled_                                                                           |
+| Avdhesh Rawat    | _to be filled_                                                                           |
+| Komakshi Janwani | _to be filled_                                                                           |
+| Prishita Tanwar  | _to be filled_                                                                           |
+
+**AI-assisted development:** built with **Claude Code** (Anthropic, Claude Opus 5.5) as a coding agent under the team's direction. The agent wrote code, tests and docs, and every rule interpretation was decided by Aditya. The app itself uses **no AI model at runtime**: every risk label comes from the deterministic engine.
 
 **Third-party libraries:** TypeScript, Zod, SheetJS `xlsx` 0.20.3 (official CDN build), Express 5, helmet, React 19, @xyflow/react (React Flow), elkjs, Motion, TanStack Query, Tailwind CSS 4, Vite, Vitest, Supertest, Playwright, tsx, ESLint + typescript-eslint, Prettier.
 

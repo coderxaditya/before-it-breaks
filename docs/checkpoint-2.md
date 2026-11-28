@@ -27,4 +27,4 @@ The engine is shared by three front ends: CLI (`pnpm analyze`), API (Express) an
 
 ## Contribution
 
-Solo: Aditya Bahuguna owns product and rule decisions and reviewed everything. Claude Code was used as a coding agent and is disclosed in the README.
+Team of five: Aditya Bahuguna (lead: product and rule decisions, review), Prapti Bhandari, Avdhesh Rawat, Komakshi Janwani and Prishita Tanwar; individual roles are in the README. Claude Code was used as a coding agent and is disclosed in the README.

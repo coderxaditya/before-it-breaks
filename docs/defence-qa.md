@@ -98,7 +98,7 @@ Input is validated with Zod, uploads are capped at 5 MB, errors never include st
 
 ## Contribution
 
-Aditya Bahuguna (solo): problem analysis, every rule interpretation decision, product scope, and review of all code and docs. Claude Code (an AI coding agent) wrote the code, tests and docs under Aditya's direction, and the README discloses this. The running app uses no AI.
+Team: Aditya Bahuguna (lead: problem analysis, rule-interpretation decisions, product scope, review of all code and docs), Prapti Bhandari, Avdhesh Rawat, Komakshi Janwani and Prishita Tanwar (roles listed in the README). Claude Code (an AI coding agent) wrote code, tests and docs under the team's direction, and the README discloses this. Each member should be ready to explain their own part. The running app uses no AI.
 
 ## Questions to ask the organisers (send before Checkpoint 1)
 

@@ -45,4 +45,4 @@ The UI, CLI and tests all call the same engine, so they can't disagree. The data
 - **Already done (P0):** the workbook ingests and validates (60 / 107 / 600 / 36 / 6 rows, matching the Readme). Every rule ambiguity was found and resolved before writing traversal code. Five practice changes have been hand-traced. Typecheck, lint and tests pass.
 - **Small core:** the traversal plus rules is about 150 lines of TypeScript, and the scorer is about 30.
 - **Risks and mitigations:** if an interpretation choice is wrong, it's one config value to flip (Schema mapping, include-root flag). The UI comes only after benchmark mode works end to end (CLI first).
-- **Team:** solo (Aditya). Local demo.
+- **Team:** Aditya Bahuguna (lead), Prapti Bhandari, Avdhesh Rawat, Komakshi Janwani, Prishita Tanwar. Local demo.

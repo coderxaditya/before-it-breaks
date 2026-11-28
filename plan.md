@@ -2,7 +2,7 @@
 
 ## Goal and scope
 
-A deterministic, explainable change-impact simulator for the PS-04 workbook. Given a change (component + change type), it returns every exposed downstream component with a risk label (High / Degraded / Uncertain), its path(s), the deciding rule and the evidence. It also offers mitigation/test suggestions. Benchmark mode ingests the jury's held-out input sheet and exports results. Simulation only, with no outage prediction. Solo team, local demo.
+A deterministic, explainable change-impact simulator for the PS-04 workbook. Given a change (component + change type), it returns every exposed downstream component with a risk label (High / Degraded / Uncertain), its path(s), the deciding rule and the evidence. It also offers mitigation/test suggestions. Benchmark mode ingests the jury's held-out input sheet and exports results. Simulation only, with no outage prediction. Team of five (Aditya Bahuguna, Prapti Bhandari, Avdhesh Rawat, Komakshi Janwani, Prishita Tanwar), local demo.
 
 ## Confirmed rules (details: `docs/data-notes.md`)
 
