@@ -17,3 +17,10 @@ export {
   type EvidenceClass,
   type TelemetryInsights,
 } from './insights.js';
+export {
+  planChange,
+  prioritize,
+  type ChangePlan,
+  type PlanAction,
+  type PrioritizedComponent,
+} from './plan.js';

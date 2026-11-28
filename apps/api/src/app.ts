@@ -18,6 +18,7 @@ import {
   edgeRisk,
   outcomesToPairs,
   pairKey,
+  planChange,
   runBenchmark,
   scoreBatch,
   telemetryInsights,
@@ -113,6 +114,7 @@ export function createApp(dataset: Dataset): express.Express {
       change: { componentId: body.componentId, changeType: body.changeType },
       component,
       results,
+      plan: planChange(graph, body, results),
     });
   });
 

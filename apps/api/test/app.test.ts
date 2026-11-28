@@ -60,6 +60,7 @@ describe('POST /api/analyze', () => {
       'S039:High',
       'S037:Degraded',
     ]);
+    expect(res.body.plan.actions[0]).toMatchObject({ rule: 'M2', priority: 'must' });
   });
 
   it('400 for an unknown change type, with the field named', async () => {

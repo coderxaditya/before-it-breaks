@@ -58,8 +58,8 @@ See `docs/architecture.md`. pnpm workspaces: `packages/engine` (pure), `packages
 ### P4: Innovation
 
 - [x] Telemetry evidence per edge (calls, Timeout/Retry share) + insights screen
-- [ ] Traffic-weighted ordering (never changes labels)
-- [ ] Deterministic test & mitigation plan by risk × change type × contract
+- [x] Traffic-weighted ordering (never changes labels)
+- [x] Deterministic test & mitigation plan by risk × change type × contract
 
 ### P5: Hardening & docs
 

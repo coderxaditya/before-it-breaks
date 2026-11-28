@@ -1,6 +1,7 @@
 import type {
   BatchScore,
   ChangeOutcome,
+  ChangePlan,
   ChangeRequest,
   ChangeType,
   Component,
@@ -29,6 +30,7 @@ export interface AnalyzeResponse {
   change: { componentId: string; changeType: ChangeType };
   component: Component;
   results: ImpactResult[];
+  plan: ChangePlan;
 }
 
 export interface SummaryRow {

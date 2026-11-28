@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { RISKS, type ChangeType, type ImpactResult } from '@bib/engine';
+import { RISKS, type ChangePlan, type ChangeType, type ImpactResult } from '@bib/engine';
 import { analyze, ApiError, downloadJson, type GraphResponse } from '../api.js';
 import { GraphView } from '../graph/GraphView.js';
 import { ErrorBox, RiskBadge } from '../ui/RiskBadge.js';
@@ -188,6 +188,7 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
             graph={graph}
             submitted={submitted}
             results={results}
+            plan={query.data?.plan ?? null}
             focusedId={focusedId}
             onFocus={setFocusedId}
           />
@@ -202,6 +203,10 @@ function Legend() {
     <div className="space-y-2 rounded-md border border-slate-200 p-3 text-xs text-slate-600">
       <p className="font-semibold text-slate-800">Legend</p>
       <p>Arrows show impact: provider → consumer (the consumer depends on the provider).</p>
+      <p>
+        Edge colour = that edge&apos;s own risk (R4). Node badge = path risk, the weakest edge on
+        the strongest path (R5).
+      </p>
       <ul className="space-y-1">
         <li>
           <span className="inline-block w-8 border-t-2 border-slate-500 align-middle" /> Hard
@@ -231,12 +236,14 @@ function ResultsPanel({
   graph,
   submitted,
   results,
+  plan,
   focusedId,
   onFocus,
 }: {
   graph: GraphResponse;
   submitted: Submitted;
   results: ImpactResult[];
+  plan: ChangePlan | null;
   focusedId: string | null;
   onFocus: (id: string) => void;
 }) {
@@ -273,6 +280,8 @@ function ResultsPanel({
 
       {results.length === 0 && <EmptyReason graph={graph} submitted={submitted} />}
 
+      {plan !== null && <PlanSection plan={plan} onFocus={onFocus} />}
+
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-slate-900">Exposed components</h3>
         {results.length > 0 && (
@@ -280,7 +289,10 @@ function ResultsPanel({
             type="button"
             className="text-xs text-slate-600 underline"
             onClick={() => {
-              downloadJson({ change: submitted, results }, `impact-${submitted.componentId}.json`);
+              downloadJson(
+                { change: submitted, results, plan },
+                `impact-${submitted.componentId}.json`,
+              );
             }}
           >
             Export JSON
@@ -370,6 +382,67 @@ function ResultsPanel({
         real outages.
       </p>
     </div>
+  );
+}
+
+const PRIORITY_STYLE: Record<ChangePlan['actions'][number]['priority'], string> = {
+  must: 'bg-slate-900 text-white',
+  should: 'bg-slate-200 text-slate-800',
+  verify: 'bg-violet-100 text-violet-800',
+};
+
+/** Deterministic test & mitigation plan (engine rules M0–M7); never changes a label. */
+function PlanSection({ plan, onFocus }: { plan: ChangePlan; onFocus: (id: string) => void }) {
+  return (
+    <section className="space-y-2 rounded-md border border-slate-200 p-3">
+      <h3 className="text-sm font-semibold text-slate-900">Test &amp; mitigation plan</h3>
+      {plan.testFirst.length > 0 && (
+        <p className="text-xs text-slate-600">
+          Test first:{' '}
+          {plan.testFirst.slice(0, 6).map((t, i) => (
+            <span key={t.componentId}>
+              {i > 0 && ', '}
+              <button
+                type="button"
+                className="font-mono font-semibold text-slate-900 underline decoration-dotted"
+                title={`${t.risk} · ${t.criticality} · ${t.observedCalls} observed calls on path`}
+                onClick={() => {
+                  onFocus(t.componentId);
+                }}
+              >
+                {t.componentId}
+              </button>
+            </span>
+          ))}
+          {plan.testFirst.length > 6 && ` +${plan.testFirst.length - 6} more`}
+          <span className="block text-slate-400">
+            ordered by risk, then criticality tier, then observed traffic
+          </span>
+        </p>
+      )}
+      <ol className="space-y-2">
+        {plan.actions.map((a) => (
+          <li key={a.rule} className="text-xs text-slate-700">
+            <p className="flex items-center gap-2">
+              <span
+                className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${PRIORITY_STYLE[a.priority]}`}
+              >
+                {a.priority}
+              </span>
+              <span className="font-semibold text-slate-900">{a.title}</span>
+              <span className="ml-auto font-mono text-slate-400">{a.rule}</span>
+            </p>
+            <p className="mt-0.5">{a.detail}</p>
+            {a.componentIds.length > 0 && (
+              <p className="mt-0.5 font-mono text-slate-500">{a.componentIds.join(', ')}</p>
+            )}
+          </li>
+        ))}
+      </ol>
+      {plan.ownersToNotify.length > 0 && (
+        <p className="text-xs text-slate-600">Notify owners: {plan.ownersToNotify.join(', ')}</p>
+      )}
+    </section>
   );
 }
 

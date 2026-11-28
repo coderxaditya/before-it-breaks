@@ -2,11 +2,11 @@
 
 ## Status at a glance
 
-- **Phase:** P2 complete → P3 (web) next
+- **Phase:** P4 complete → P5 (hardening, docs, E2E) next
 - **Practice-set score:** no official key is released. Engine vs independent reference tracer: **36/36 changes identical (90 pairs, 20 empty)**, so self-consistency F1 = 1.00. Hand traces 6/6 match `docs/evaluation.md`.
-- **Works now:** ingest; engine; `pnpm analyze --input <file> --out x.csv|xlsx|json` (Changes-only CSV or full workbook, optional Expected sheet → F1); API on :3000 (`pnpm dev`): health, graph, analyze, benchmark (JSON or raw upload, ?format=csv|xlsx), telemetry-insights. 103 tests pass.
+- **Works now:** full demo: `pnpm dev` + `pnpm dev:web` → http://localhost:5173. Simulate (graph, hop-by-hop animation, paths, rule reasons, telemetry per edge, test & mitigation plan), Benchmark (upload → table → CSV/XLSX/JSON), Evidence (telemetry vs declared). CLI `pnpm analyze`. 112 tests pass.
 - **Blockers:** none
-- **Next 3 tasks:** web shell → graph explorer → change simulator + benchmark screen
+- **Next 3 tasks:** Playwright E2E (system Chrome) → README + evaluation.md complete → final review
 
 ## Decisions needing review
 
@@ -20,6 +20,11 @@
 6. **`data/normalized/dataset.json` will be committed**, so a fresh clone runs without re-ingesting. It's regenerated with `pnpm ingest`.
 
 ## Log
+
+### 2026-11-28 13:05 IST: P3 web + P4 innovation complete
+- Done: web app (React Flow + elkjs left-to-right, Motion hop-by-hop reveal, zoom to blast radius, graph/table toggle, empty-result explanation, deep links). Engine `plan.ts`: deterministic actions M0–M6 (contract tests, fallback checks, E2E along hard indirect paths, graceful degradation, confirm uncertain edges with telemetry hints, staged rollout for ≥5 exposed or Tier 0) + owners to notify (M7); test-first ordering = risk → tier → observed traffic (never overrides labels). Telemetry insights screen.
+- Verified visually with headless Chrome screenshots (CH036, CH010, CH027 deep links).
+- Tests: 112/112 ✓.
 
 ### 2026-11-28 12:40 IST: P2 CLI + API complete
 
