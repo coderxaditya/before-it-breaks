@@ -16,7 +16,8 @@ import { motion } from 'motion/react';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import type { ImpactResult, Risk } from '@bib/engine';
 import type { GraphResponse } from '../api.js';
-import { DOMAIN_COLOR, RISK_COLOR, STRENGTH_DASH } from '../ui/style.js';
+import { useTheme } from '../theme/ThemeProvider.js';
+import { DOMAIN_COLOR, GRAPH_COLORS, RISK_COLORS, STRENGTH_DASH } from '../ui/style.js';
 import { layoutGraph, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
 
 type Status = 'idle' | 'root' | 'affected' | 'dimmed';
@@ -40,8 +41,13 @@ type ComponentNode = Node<ComponentNodeData, 'component'>;
 const HOP_DELAY_S = 0.35;
 
 const ComponentNodeView = memo(function ComponentNodeView({ data }: NodeProps<ComponentNode>) {
+  const { theme } = useTheme();
   const accent =
-    data.status === 'root' ? '#18181a' : data.risk !== null ? RISK_COLOR[data.risk] : '#cfcfd1';
+    data.status === 'root'
+      ? GRAPH_COLORS[theme].root
+      : data.risk !== null
+        ? RISK_COLORS[theme][data.risk]
+        : GRAPH_COLORS[theme].idleBorder;
   return (
     <motion.div
       key={data.runKey}
@@ -80,7 +86,7 @@ const ComponentNodeView = memo(function ComponentNodeView({ data }: NodeProps<Co
           {data.risk !== null && (
             <span
               className="rounded-pills px-1.5 text-[9px] font-bold text-white"
-              style={{ background: RISK_COLOR[data.risk] }}
+              style={{ background: RISK_COLORS[theme][data.risk] }}
             >
               {data.risk.toUpperCase()}
             </span>
@@ -142,6 +148,9 @@ export function GraphView({
   onSelect,
 }: GraphViewProps) {
   const layout = useQuery({ queryKey: ['layout', graphKey], queryFn: () => layoutGraph(graph) });
+  const { theme } = useTheme();
+  const chrome = GRAPH_COLORS[theme];
+  const riskColor = RISK_COLORS[theme];
 
   const byId = useMemo(() => new Map((results ?? []).map((r) => [r.componentId, r])), [results]);
   // Edges on any reported path, and on the focused component's path.
@@ -194,7 +203,11 @@ export function GraphView({
       graph.dependencies.map((d) => {
         const onPath = pathEdges.has(d.id);
         const focused = focusedEdges.has(d.id);
-        const color = onPath ? RISK_COLOR[d.edgeRisk] : results === null ? '#b7b7bb' : '#e6e6e8';
+        const color = onPath
+          ? riskColor[d.edgeRisk]
+          : results === null
+            ? chrome.idleEdge
+            : chrome.dimEdge;
         return {
           id: d.id,
           source: d.providerId,
@@ -210,10 +223,10 @@ export function GraphView({
           zIndex: onPath ? 1 : 0,
         };
       }),
-    [graph.dependencies, pathEdges, focusedEdges, results],
+    [graph.dependencies, pathEdges, focusedEdges, results, chrome, riskColor],
   );
 
-  if (layout.isError) return <p className="p-4 text-sm text-red-700">Layout failed.</p>;
+  if (layout.isError) return <p className="p-4 text-sm text-risk-high">Layout failed.</p>;
   if (layout.data === undefined)
     return <p className="p-4 text-sm text-graphite-600">Laying out graph…</p>;
 
@@ -230,7 +243,7 @@ export function GraphView({
       onNodeClick={(_event, node) => {
         onSelect(node.id);
       }}
-      forceColorMode="light"
+      forceColorMode={theme}
     >
       {rootIds.length > 0 && results !== null && (
         <FitToBlastRadius
@@ -238,7 +251,7 @@ export function GraphView({
           runKey={runKey}
         />
       )}
-      <Background gap={24} color="#e2e8f0" />
+      <Background gap={24} color={chrome.grid} />
       <Controls showInteractive={false} />
       <MiniMap
         className="!hidden lg:!block"
@@ -247,10 +260,10 @@ export function GraphView({
         nodeColor={(n) => {
           const risk = byId.get(n.id)?.risk;
           return rootIds.includes(n.id)
-            ? '#18181a'
+            ? chrome.root
             : risk !== undefined
-              ? RISK_COLOR[risk]
-              : '#cfcfd1';
+              ? riskColor[risk]
+              : chrome.idleBorder;
         }}
       />
     </ReactFlow>

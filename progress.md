@@ -28,6 +28,12 @@
 
 ## Log
 
+### 2026-11-29 02:45 IST: Dark mode toggle
+
+- Done: `src/theme/ThemeProvider.tsx` (system default, remembered choice with guarded localStorage, live system changes), header and login toggles, inline script in index.html that applies the theme before React (no flash). index.css redefines the tokens under `:root[data-theme='dark']`: inverted graphite scale, dark-tinted pastel panels, brighter violet and risk colours; new fixed `ink` tokens keep the FAQ band and footer dark in both themes. Graph colours (edges, markers, minimap, node borders, canvas grid) come from per-theme palettes because SVG markers need raw colours; React Flow follows the theme. Remaining fixed reds moved to tokens.
+- Verified: screenshots of Home, Simulate, Import, Evidence in dark mode.
+- Tests: 166 Vitest ✓, 17 Playwright ✓ (new: system default; toggle + reload persistence + canvas colour).
+
 ### 2026-11-29 02:10 IST: New UI from the team's design brief (New_UI/)
 
 - Done: design tokens in `apps/web/src/index.css` (graphite scale, violet, pastel panels, DM Sans display face self-hosted, type scale, card/pill/input radii, field and frame shadows) and component classes (`btn-primary`, `btn-secondary`, `field`, `card`, `chip`, `eyebrow`, `link`). Whole app re-tinted from slate to graphite; capsule buttons, pill fields, 24px cards, capsule badges, pastel/graphite risk banners, graph node chrome, login card, styled file pickers. New Home page: hero with quick-simulate pill, four pastel showcase cards, rules split, graphite FAQ accordion and footer; plain visits land on Home, deep links still open their screen.

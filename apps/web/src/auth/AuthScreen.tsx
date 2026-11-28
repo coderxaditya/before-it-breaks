@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ErrorBox } from '../ui/RiskBadge.js';
+import { ThemeToggle } from '../theme/ThemeProvider.js';
 import { supabase } from './supabase.js';
 
 const MIN_PASSWORD = 6; // Supabase Auth's default minimum
@@ -48,7 +49,10 @@ export function AuthScreen() {
   };
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-white p-6">
+    <div className="relative flex min-h-full items-center justify-center bg-white p-6">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md space-y-6 rounded-cards border border-graphite-100 bg-white p-8 shadow-field">
         <div>
           <span

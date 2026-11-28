@@ -51,7 +51,7 @@ export function ReleaseBuilder({
               <button
                 type="button"
                 aria-label={`Remove ${c.componentId} ${c.changeType}`}
-                className="ml-auto text-graphite-300 hover:text-red-600"
+                className="ml-auto text-graphite-300 hover:text-risk-high"
                 onClick={() => {
                   onChange(draft.filter((x) => !sameChange(x, c)));
                 }}

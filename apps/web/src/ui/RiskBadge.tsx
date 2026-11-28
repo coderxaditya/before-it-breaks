@@ -15,7 +15,7 @@ export function ErrorBox({ title, problems }: { title: string; problems?: string
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-[#f5c6c2] bg-[#fdecea] p-4 text-sm text-[#8a1c14]"
+      className="rounded-2xl border border-risk-high/30 bg-risk-high-bg p-4 text-sm text-risk-high-ink"
     >
       <p className="font-semibold">{title}</p>
       {problems !== undefined && problems.length > 0 && (

@@ -239,18 +239,18 @@ export function Home({ source, onNavigate, onSimulate }: HomeProps) {
       </section>
 
       {/* FAQ: graphite inversion */}
-      <section className="bg-graphite-1000 px-6 py-20">
+      <section className="bg-ink px-6 py-20">
         <div className="mx-auto max-w-3xl">
-          <h2 className="text-center text-card-heading font-medium text-white">Questions</h2>
+          <h2 className="text-center text-card-heading font-medium text-on-ink">Questions</h2>
           <div className="mt-8">
             {FAQ.map(([question, answer]) => (
-              <details key={question} className="group border-b border-graphite-900 py-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-xl font-medium text-white">
+              <details key={question} className="group border-b border-ink-rule py-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-xl font-medium text-on-ink">
                   {question}
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"
-                    className="h-5 w-5 shrink-0 text-white transition-transform group-open:rotate-180"
+                    className="h-5 w-5 shrink-0 text-on-ink transition-transform group-open:rotate-180"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.5"
@@ -258,7 +258,7 @@ export function Home({ source, onNavigate, onSimulate }: HomeProps) {
                     <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
                   </svg>
                 </summary>
-                <p className="mt-6 text-base leading-[1.6] text-graphite-200">{answer}</p>
+                <p className="mt-6 text-base leading-[1.6] text-ink-soft">{answer}</p>
               </details>
             ))}
           </div>
@@ -318,15 +318,15 @@ function Footer({ onNavigate }: { onNavigate: (tab: Destination) => void }) {
     ['import', 'Import codebase'],
   ];
   return (
-    <footer className="bg-graphite-1000 px-6 pt-4 pb-12 text-sm leading-[1.43] [font-family:Arial,Helvetica,sans-serif]">
-      <div className="mx-auto grid max-w-[1176px] gap-10 border-t border-graphite-900 pt-10 sm:grid-cols-3">
+    <footer className="bg-ink px-6 pt-4 pb-12 text-sm leading-[1.43] [font-family:Arial,Helvetica,sans-serif]">
+      <div className="mx-auto grid max-w-[1176px] gap-10 border-t border-ink-rule pt-10 sm:grid-cols-3">
         <div className="space-y-3">
-          <p className="text-graphite-300">Tools</p>
+          <p className="text-ink-muted">Tools</p>
           {tools.map(([key, label]) => (
             <button
               key={key}
               type="button"
-              className="block text-graphite-200 hover:text-white"
+              className="block text-ink-soft hover:text-on-ink"
               onClick={() => {
                 onNavigate(key);
               }}
@@ -336,14 +336,14 @@ function Footer({ onNavigate }: { onNavigate: (tab: Destination) => void }) {
           ))}
         </div>
         <div className="space-y-3">
-          <p className="text-graphite-300">Project</p>
-          <p className="text-graphite-200">INNOVEDAM 2026 · Track PS-04</p>
-          <p className="text-graphite-200">Before It Breaks: change-impact analysis</p>
+          <p className="text-ink-muted">Project</p>
+          <p className="text-ink-soft">INNOVEDAM 2026 · Track PS-04</p>
+          <p className="text-ink-soft">Before It Breaks: change-impact analysis</p>
         </div>
         <div className="space-y-3">
-          <p className="text-graphite-300">Scope</p>
-          <p className="text-graphite-200">Simulated risk exposure, not outage prediction</p>
-          <p className="text-graphite-200">Synthetic, fictional data only</p>
+          <p className="text-ink-muted">Scope</p>
+          <p className="text-ink-soft">Simulated risk exposure, not outage prediction</p>
+          <p className="text-ink-soft">Synthetic, fictional data only</p>
         </div>
       </div>
     </footer>

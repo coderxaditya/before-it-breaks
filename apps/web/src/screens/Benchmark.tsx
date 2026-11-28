@@ -124,7 +124,7 @@ export function Benchmark() {
                     <td className="text-xs">{o.change.changeType}</td>
                     <td className="text-xs">
                       {o.status === 'error' ? (
-                        <span className="text-red-700">{o.error}</span>
+                        <span className="text-risk-high">{o.error}</span>
                       ) : o.results.length === 0 ? (
                         <span className="text-graphite-600">none exposed</span>
                       ) : (

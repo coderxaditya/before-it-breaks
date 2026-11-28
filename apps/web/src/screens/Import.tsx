@@ -489,7 +489,7 @@ function Review({
                       <button
                         type="button"
                         aria-label={`Remove ${d.consumerId} → ${d.providerId}`}
-                        className="text-graphite-300 hover:text-red-600"
+                        className="text-graphite-300 hover:text-risk-high"
                         onClick={() => {
                           onRemove(d.id);
                         }}

@@ -10,6 +10,7 @@ import { Home } from './screens/Home.js';
 import { apiSource, localSource, type GraphSource } from './graphSource.js';
 import { Import } from './screens/Import.js';
 import { Simulator } from './screens/Simulator.js';
+import { ThemeToggle } from './theme/ThemeProvider.js';
 import { ErrorBox } from './ui/RiskBadge.js';
 
 const TABS = [
@@ -115,6 +116,7 @@ function Workspace() {
               {source.graph.dependencies.length} dependencies
             </p>
           )}
+          <ThemeToggle />
           <UserMenu />
         </div>
       </header>

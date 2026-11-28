@@ -81,13 +81,13 @@ Sample: `data/samples/shop-microservices/` (7 services, 2 Postgres, Redis, Kafka
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test   # 166 Vitest tests (engine, data, API incl. auth, discovery)
-pnpm e2e                                    # 15 Playwright flows in the installed Chrome (login against a mocked Supabase, codebase import)
+pnpm e2e                                    # 17 Playwright flows in the installed Chrome (login against a mocked Supabase, codebase import)
 pnpm format:check
 ```
 
 ## Interface
 
-The web app follows the team's design brief (`New_UI/`): graphite type on a white canvas, DM Sans display headings, capsule buttons and pill fields, 24px cards, violet reserved for links and selected states, flat pastel panels (gold, lavender, mist, apricot) and graphite bands for the FAQ and footer. Tokens live in `apps/web/src/index.css` (`@theme`), with small component classes (`btn-primary`, `btn-secondary`, `field`, `card`, `chip`). Risk keeps its meaning: High red, Degraded gold, Uncertain violet; result banners use graphite for High and the pastel panels otherwise. A plain visit opens **Home** (hero with a quick-simulate field, a card per tool, the rules, FAQ); deep links (`?component=`, `?release=`, `?tab=`) open the right screen directly.
+The web app follows the team's design brief (`New_UI/`): graphite type on a white canvas, DM Sans display headings, capsule buttons and pill fields, 24px cards, violet reserved for links and selected states, flat pastel panels (gold, lavender, mist, apricot) and graphite bands for the FAQ and footer. Tokens live in `apps/web/src/index.css` (`@theme`), with small component classes (`btn-primary`, `btn-secondary`, `field`, `card`, `chip`). Risk keeps its meaning: High red, Degraded gold, Uncertain violet; result banners use graphite for High and the pastel panels otherwise. **Dark mode:** the sun/moon button in the header (and on the login screen) switches themes. It follows the system setting until you choose, remembers the choice, and is applied before the app loads, so there is no flash. Dark mode redefines the same tokens under `html[data-theme='dark']`: the graphite scale inverts, the pastel panels become dark tints, violet and the risk colours brighten, and the FAQ/footer bands stay dark. A plain visit opens **Home** (hero with a quick-simulate field, a card per tool, the rules, FAQ); deep links (`?component=`, `?release=`, `?tab=`) open the right screen directly.
 
 ## Repository
 

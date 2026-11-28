@@ -1,15 +1,38 @@
 import type { Risk, Strength } from '@bib/engine';
 
-// Same values as --color-risk-* in index.css (graph strokes need raw colours).
-export const RISK_COLOR: Record<Risk, string> = {
-  High: '#d93025',
-  Degraded: '#b26b00',
-  Uncertain: '#6c5edc',
+export type Theme = 'light' | 'dark';
+
+// Same values as --color-risk-* in index.css, per theme: SVG markers in the graph need raw
+// colours (a var() would end up inside the marker's url(#id)).
+export const RISK_COLORS: Record<Theme, Record<Risk, string>> = {
+  light: { High: '#d93025', Degraded: '#b26b00', Uncertain: '#6c5edc' },
+  dark: { High: '#ff6b5e', Degraded: '#f2b544', Uncertain: '#a99fff' },
+};
+
+/** Graph chrome per theme: idle and dimmed edges, idle node border, the changed node, canvas. */
+export const GRAPH_COLORS: Record<
+  Theme,
+  { idleEdge: string; dimEdge: string; idleBorder: string; root: string; grid: string }
+> = {
+  light: {
+    idleEdge: '#b7b7bb',
+    dimEdge: '#e6e6e8',
+    idleBorder: '#cfcfd1',
+    root: '#18181a',
+    grid: '#e6e6e8',
+  },
+  dark: {
+    idleEdge: '#6b6b73',
+    dimEdge: '#2c2c30',
+    idleBorder: '#3a3a3f',
+    root: '#f4f4f5',
+    grid: '#26262a',
+  },
 };
 
 export const RISK_BADGE: Record<Risk, string> = {
-  High: 'bg-[#fdecea] text-risk-high',
-  Degraded: 'bg-soft-apricot text-[#7a4a00]',
+  High: 'bg-risk-high-bg text-risk-high',
+  Degraded: 'bg-soft-apricot text-risk-degraded-ink',
   Uncertain: 'bg-chrome-lavender text-violet',
 };
 

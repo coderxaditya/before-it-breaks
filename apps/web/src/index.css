@@ -31,8 +31,18 @@
 
   /* Risk semantics. The source design has no red; High still needs one to read as danger. */
   --color-risk-high: #d93025;
+  --color-risk-high-bg: #fdecea;
+  --color-risk-high-ink: #8a1c14;
   --color-risk-degraded: #b26b00;
+  --color-risk-degraded-ink: #7a4a00;
   --color-risk-uncertain: #6c5edc;
+
+  /* Ink: surfaces that stay dark in both themes (FAQ band, footer). Never overridden. */
+  --color-ink: #18181a;
+  --color-ink-rule: #2f2f31;
+  --color-ink-muted: #b7b7bb;
+  --color-ink-soft: #cfcfd1;
+  --color-on-ink: #ffffff;
 
   --font-display: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-sans:
@@ -56,6 +66,44 @@
 
   --shadow-field: rgba(0, 0, 0, 0.09) 1px 8px 30px 0px;
   --shadow-frame: rgba(0, 0, 0, 0.22) 0px 0px 24px 0px;
+}
+
+/*
+ * Dark theme: the same tokens, redefined. The graphite scale inverts (text light, surfaces dark),
+ * the pastel panels become dark tints so light text stays readable on them, violet lightens for
+ * contrast, and risk colours brighten. Ink tokens are untouched, so dark bands stay dark.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-white: #161618;
+  --color-graphite-50: #1d1d20;
+  --color-graphite-100: #2c2c30;
+  --color-graphite-200: #3a3a3f;
+  --color-graphite-300: #5b5b62;
+  --color-graphite-600: #9a9aa2;
+  --color-graphite-800: #c9c9ce;
+  --color-graphite-900: #e1e1e4;
+  --color-graphite-1000: #f4f4f5;
+
+  --color-violet: #a99fff;
+  --color-chrome-lavender: #2a2745;
+  --color-lavender-panel: #2f2a5c;
+  --color-sunlit-gold: #4a3505;
+  --color-soft-apricot: #3b2f17;
+  --color-mist: #1e2b31;
+
+  --color-risk-high: #ff6b5e;
+  --color-risk-high-bg: #3a1715;
+  --color-risk-high-ink: #ffb4ab;
+  --color-risk-degraded: #f2b544;
+  --color-risk-degraded-ink: #f2b544;
+  --color-risk-uncertain: #a99fff;
+
+  --color-ink: #0c0c0d;
+  --color-ink-rule: #26262a;
+
+  --shadow-field: rgba(0, 0, 0, 0.5) 1px 8px 30px 0px;
+  --shadow-frame: rgba(0, 0, 0, 0.6) 0px 0px 24px 0px;
 }
 
 @layer base {
