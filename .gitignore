@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Participant pack: commit only the PS-04 workbook and the challenge book.
+data/raw/*
+!data/raw/PS04_Before_It_Breaks.xlsx
+!data/raw/INNOVEDAM_2026_Challenge_Book.pdf

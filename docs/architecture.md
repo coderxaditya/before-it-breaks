@@ -1,0 +1,38 @@
+# Architecture
+
+## Components
+
+```mermaid
+flowchart LR
+  X[(PS04 .xlsx<br/>or jury input)] --> D[packages/data<br/>SheetJS read<br/>Zod row schemas<br/>referential checks]
+  D --> N[(data/normalized/<br/>dataset.json)]
+  N --> E[packages/engine<br/>pure TS]
+  D --> E
+  E --> API[apps/api<br/>Express]
+  E --> CLI[scripts/analyze-cli<br/>batch → CSV/XLSX/JSON]
+  API --> WEB[apps/web<br/>React · React Flow · elkjs]
+```
+
+| Part                     | Responsibility                                                                                                                              | I/O?                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `packages/engine`        | Domain model (Zod schemas, exact workbook enums), referential validation; P1 adds graph, R1–R5 traversal, explanations, scorer, mitigations | **none**. Lint forbids fs/net, `Math.random`, `Date.now` |
+| `packages/data`          | Read `.xlsx`/`.csv` into rows, map workbook columns to model fields, validate, and report every problem with sheet + row                    | file buffers only                                        |
+| `scripts/ingest-xlsx.ts` | Raw workbook → `data/normalized/dataset.json`                                                                                               | fs                                                       |
+| `apps/api` (P2)          | Thin HTTP layer: `/api/health`, `/api/graph`, `/api/analyze`, `/api/benchmark`, `/api/telemetry-insights`                                   | HTTP                                                     |
+| `apps/web` (P3)          | Graph explorer, change simulator, benchmark mode, telemetry insights                                                                        | browser                                                  |
+
+## Data model
+
+- `Component { id, name, domain, type, criticality, version, owner }`
+- `Dependency { id, consumerId, providerId, contractType: API|Data|Event|Auth, strength: Hard|Soft|Unknown, evidence: Confirmed|Observed|Inferred }`
+- `TelemetryObservation { id, timestamp, consumerId, providerId, calls, status: OK|Timeout|Retry, latencyMs }`
+- `ChangeRequest { id, componentId, changeType: Unavailable | <API|Data|Event|Auth|Schema> incompatible, description?, urgency? }`
+- `ImpactResult` (P1) `{ componentId, risk: High|Degraded|Uncertain, depth, paths, rule, evidence }`
+
+## Direction convention (locked)
+
+The edge `consumerId → providerId` means "the consumer relies on the provider" (R1). A change to X is propagated along **reverse** edges: X → each consumer of X → each of their consumers, and so on.
+
+## Why no database / queue / container
+
+60 components and 107 edges fit in memory. The data is read-only at runtime, so a database would add failure modes and no capability. The engine is the product; everything else is a thin shell around it.
