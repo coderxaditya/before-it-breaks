@@ -28,6 +28,12 @@
 
 ## Log
 
+### 2026-11-29 03:00 IST: Vercel deployment config (Aditya: deploy with Vercel Services)
+
+- Done: `vercel.json` with two services (web: Vite build of apps/web; api: Express) and rewrites `/api/(.*)` → api, `/(.*)` → web, per Vercel's Services docs (services beta, read 2026-11-29). Both install from the repo root with `npx pnpm@12.3.4 install --frozen-lockfile`. `apps/api/src/vercel.ts` exports the app (Vercel's Express entry convention); `pnpm --filter @bib/api bundle` (esbuild) makes one self-contained ESM file with the dataset and sample zip embedded, because Vercel does not bundle applications and workspace packages ship as TypeScript source. Node pinned to 24.x per app. Friendlier 413 message for the 4.5 MB hosted body limit. README deploy steps.
+- Verified locally: the bundle runs with plain Node in an isolated folder (health, graph, analyze, benchmark CSV/XLSX, sample discovery all 200; refuses to start without config); a fresh copy installs from the lockfile and builds both services with the pinned pnpm. Not verifiable from here: the Vercel build itself (needs the user's Vercel account).
+- Tests: 166 Vitest ✓, 17 Playwright ✓.
+
 ### 2026-11-29 02:45 IST: Dark mode toggle
 
 - Done: `src/theme/ThemeProvider.tsx` (system default, remembered choice with guarded localStorage, live system changes), header and login toggles, inline script in index.html that applies the theme before React (no flash). index.css redefines the tokens under `:root[data-theme='dark']`: inverted graphite scale, dark-tinted pastel panels, brighter violet and risk colours; new fixed `ink` tokens keep the FAQ band and footer dark in both themes. Graph colours (edges, markers, minimap, node borders, canvas grid) come from per-theme palettes because SVG markers need raw colours; React Flow follows the theme. Remaining fixed reds moved to tokens.

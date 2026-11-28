@@ -114,7 +114,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     };
     throw new ApiError(
       res.status,
-      body.title ?? `Request failed (${res.status})`,
+      body.title ??
+        (res.status === 413
+          ? 'The upload is larger than the server accepts (4.5 MB when hosted).'
+          : `Request failed (${res.status})`),
       body.problems ?? (body.detail === undefined ? [] : [body.detail]),
     );
   }

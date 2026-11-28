@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "apps/web/",
+      "installCommand": "cd ../.. && npx --yes pnpm@12.3.4 install --frozen-lockfile",
+      "buildCommand": "npx --yes pnpm@12.3.4 run build",
+      "outputDirectory": "dist"
+    },
+    "api": {
+      "root": "apps/api/",
+      "framework": "express",
+      "entrypoint": "dist/server.mjs",
+      "installCommand": "cd ../.. && npx --yes pnpm@12.3.4 install --frozen-lockfile",
+      "buildCommand": "npx --yes pnpm@12.3.4 run bundle"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

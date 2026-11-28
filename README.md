@@ -85,6 +85,20 @@ pnpm e2e                                    # 17 Playwright flows in the install
 pnpm format:check
 ```
 
+## Deploy (Vercel)
+
+One Vercel project, two services (`vercel.json`): `web` (the Vite app, served at `/`) and `api` (Express, served at `/api/*`). Both install from the repo root with the pinned pnpm. The API is bundled by esbuild into one self-contained file (`apps/api/dist/server.mjs`) with the released dataset and the sample repository zip embedded, so the function reads no files at runtime.
+
+1. Push to GitHub, then in Vercel: **Add New → Project →** import the repo; keep **Root Directory `./`** and the **Services** preset (it reads `vercel.json`).
+2. **Environment Variables** (all environments):
+   - `SUPABASE_URL` and `SUPABASE_ANON_KEY` (login on), or
+   - `AUTH_DISABLED` = `true` (no login).
+     The API refuses to start without one of the two, so a misconfigured deploy fails loudly.
+3. Deploy. Check `https://<project>.vercel.app/api/health`: it reports `auth: "supabase"` or `"disabled"`.
+4. With login on: in Supabase → Authentication → URL Configuration, set **Site URL** to the Vercel URL and add it to **Redirect URLs**, so confirmation emails link back to the deployed site.
+
+Hosting limits (Vercel Hobby): request bodies up to 4.5 MB (benchmark files and slimmed repository zips are usually far smaller; the app says so if one is not). Changing an env var needs a redeploy, because the web build embeds the public Supabase settings.
+
 ## Interface
 
 The web app follows the team's design brief (`New_UI/`): graphite type on a white canvas, DM Sans display headings, capsule buttons and pill fields, 24px cards, violet reserved for links and selected states, flat pastel panels (gold, lavender, mist, apricot) and graphite bands for the FAQ and footer. Tokens live in `apps/web/src/index.css` (`@theme`), with small component classes (`btn-primary`, `btn-secondary`, `field`, `card`, `chip`). Risk keeps its meaning: High red, Degraded gold, Uncertain violet; result banners use graphite for High and the pastel panels otherwise. **Dark mode:** the sun/moon button in the header (and on the login screen) switches themes. It follows the system setting until you choose, remembers the choice, and is applied before the app loads, so there is no flash. Dark mode redefines the same tokens under `html[data-theme='dark']`: the graphite scale inverts, the pastel panels become dark tints, violet and the risk colours brighten, and the FAQ/footer bands stay dark. A plain visit opens **Home** (hero with a quick-simulate field, a card per tool, the rules, FAQ); deep links (`?component=`, `?release=`, `?tab=`) open the right screen directly.
