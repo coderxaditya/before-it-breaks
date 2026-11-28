@@ -36,7 +36,7 @@ export function toResultRows(outcomes: readonly ChangeOutcome[]): ResultRow[] {
       component_id: r.componentId,
       risk: r.risk,
       depth: r.depth,
-      scope: r.depth === 0 ? 'root' : r.depth === 1 ? 'direct' : 'indirect',
+      scope: r.depth === 0 ? 'root' : r.direct ? 'direct' : 'indirect',
       path: r.path.join(' > '),
       deciding_edge: r.decidingEdgeId ?? '',
       reasons: r.reasons.join('; '),

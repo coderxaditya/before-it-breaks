@@ -28,6 +28,12 @@
 
 ## Log
 
+### 2026-11-28 15:20 IST: Final code review
+
+- Verified: exhaustive all-simple-paths check over all 360 possible changes (60 × 6): 768 pairs, 0 label / depth / direct-flag errors (`scripts/reference/brute_force_check.py`, `data/samples/all-possible-changes.csv`).
+- Fixed: `direct` flag (8/360 changes had direct consumers labelled via a stronger 2-hop path, shown as "indirect"; label unchanged, now reported as direct with both reasons; plan M1 uses it). `--expected` now accepts a key-only file. Numeric ids read as text. Ids kept exactly as given; changes matched to the graph case-insensitively; id pattern relaxed. Plan M0 now checks telemetry instead of asserting. Unexpected API errors logged server-side. Download URLs revoked after a tick.
+- Tests: 127 Vitest ✓ (engine 90, data 19, API 18).
+
 ### 2026-11-28 14:40 IST: Combined release (brief §7 #4, chosen by Aditya)
 
 - Done: `packages/engine/src/release.ts` (each change analysed alone; per component the strongest label, credited to its change; compounding components listed), `POST /api/release` (1–10 changes, duplicates 400, unknown 404), Simulate screen release builder + panel, multiple CHANGE roots on the graph, `?release=` deep link.

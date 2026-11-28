@@ -52,7 +52,9 @@ export const URGENCIES = ['Planned', 'Emergency'] as const;
 /** Output labels from R4, strongest first. */
 export const RISKS = ['High', 'Degraded', 'Uncertain'] as const;
 
-const componentId = z.string().regex(/^S\d{3}$/, 'expected a component id like S001');
+// The workbook uses S001-style ids; any plain token is accepted so a held-out graph with another
+// id style still loads. Unknown ids are caught by the referential checks, not by this pattern.
+const componentId = z.string().regex(/^[A-Za-z0-9_.:-]+$/, 'expected a component id like S001');
 
 export const componentSchema = z.object({
   id: componentId,

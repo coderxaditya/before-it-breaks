@@ -23,7 +23,7 @@ pnpm dev:web        # web app on http://localhost:5173 (proxies /api to :3000); 
   ```bash
   pnpm analyze --input <jury.xlsx|.csv> --out results.csv      # or .xlsx / .json
   pnpm analyze --input data/samples/hand-traced-with-key.xlsx  # file has an Expected sheet → prints F1
-  pnpm analyze --input jury.xlsx --expected key.xlsx           # score against a separate key file
+  pnpm analyze --input jury.xlsx --expected key.csv            # score against a separate key (change_id, component_id, risk)
   ```
 
 The input only needs a `Changes` sheet (`change_id, component_id, change_type`). The tab is found by its name or by its headers, and CSV works too. If the file also contains `Components` and `Dependencies`, its own graph is used instead of the released one. Bad rows are skipped and listed with their row number and column. An unknown component is reported for that change only, and the rest of the batch still runs.
@@ -33,7 +33,7 @@ Deep link to a simulation: `http://localhost:5173/?component=S034&change=Unavail
 ### Checks
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test   # 122 Vitest tests (engine, data, API)
+pnpm typecheck && pnpm lint && pnpm test   # 127 Vitest tests (engine, data, API)
 pnpm e2e                                    # 5 Playwright flows in the installed Chrome
 pnpm format:check
 ```
@@ -46,7 +46,7 @@ packages/engine   pure TS: model (Zod), rules R2/R4/R5, graph, analyze (traversa
 packages/data     SheetJS workbook reading, jury-input parsing, CSV/XLSX export, bundled dataset loader
 apps/api          Express 5: /api/health, /api/graph, /api/analyze, /api/release, /api/benchmark, /api/telemetry-insights
 apps/web          React + React Flow + elkjs + Motion + TanStack Query: Simulate, Benchmark, Evidence
-scripts/          ingest-xlsx, analyze-cli, make-samples, reference/trace_reference.py (independent oracle)
+scripts/          ingest-xlsx, analyze-cli, make-samples; reference/ (independent Python tracer + exhaustive path check)
 e2e/              Playwright browser flows
 data/             raw (released workbook), normalized (validated JSON), samples (rehearsal inputs)
 docs/             data-notes, architecture, checkpoint-1, checkpoint-2, evaluation

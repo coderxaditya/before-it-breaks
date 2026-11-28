@@ -59,5 +59,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
       return;
     }
   }
+  // Unexpected: log it server-side for debugging; the client still gets no internals.
+  console.error('Unhandled error', error);
   sendProblem(res, new HttpProblem(500, 'Internal error'));
 };

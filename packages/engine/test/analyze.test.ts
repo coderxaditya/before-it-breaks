@@ -84,6 +84,37 @@ describe('R5 weakest link and strongest path', () => {
   });
 });
 
+describe('direct consumers labelled by a stronger indirect path', () => {
+  // B consumes A softly (Degraded) but also via C over hard edges (High): label High, still direct.
+  const graph = buildGraph(
+    syntheticDataset(
+      ['A', 'B', 'C'],
+      [edge('E1', 'B', 'A', { strength: 'Soft' }), edge('E2', 'C', 'A'), edge('E3', 'B', 'C')],
+    ),
+  );
+  const b = analyzeChange(graph, { componentId: 'A', changeType: 'Unavailable' }).find(
+    (r) => r.componentId === 'B',
+  );
+
+  it('keeps the strongest label and reports the component as direct', () => {
+    expect(b).toMatchObject({ risk: 'High', depth: 2, direct: true, path: ['A', 'C', 'B'] });
+    expect(b?.reasons.at(-1)).toBe(
+      'R5: also a direct consumer via E1 (Degraded); the stronger indirect path sets the label',
+    );
+  });
+
+  it('marks purely indirect components as not direct', () => {
+    const c = buildGraph(
+      syntheticDataset(['A', 'B', 'C'], [edge('E1', 'B', 'A'), edge('E2', 'C', 'B')]),
+    );
+    const results = analyzeChange(c, { componentId: 'A', changeType: 'Unavailable' });
+    expect(results.map((r) => [r.componentId, r.direct])).toEqual([
+      ['B', true],
+      ['C', false],
+    ]);
+  });
+});
+
 describe('cycles terminate (R5)', () => {
   it('handles a 3-node cycle back to the root', () => {
     const graph = buildGraph(

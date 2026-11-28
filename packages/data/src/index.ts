@@ -7,7 +7,7 @@ export {
   type SheetRows,
   type Sheets,
 } from './workbook.js';
-export { parseJuryInput, type JuryInput } from './input.js';
+export { parseExpected, parseJuryInput, type JuryInput } from './input.js';
 export {
   RESULT_HEADERS,
   toCsv,

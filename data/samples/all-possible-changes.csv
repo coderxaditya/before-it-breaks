@@ -1,0 +1,361 @@
+change_id,component_id,change_type
+A001,S001,Unavailable
+A002,S001,API incompatible
+A003,S001,Data incompatible
+A004,S001,Event incompatible
+A005,S001,Auth incompatible
+A006,S001,Schema incompatible
+A007,S002,Unavailable
+A008,S002,API incompatible
+A009,S002,Data incompatible
+A010,S002,Event incompatible
+A011,S002,Auth incompatible
+A012,S002,Schema incompatible
+A013,S003,Unavailable
+A014,S003,API incompatible
+A015,S003,Data incompatible
+A016,S003,Event incompatible
+A017,S003,Auth incompatible
+A018,S003,Schema incompatible
+A019,S004,Unavailable
+A020,S004,API incompatible
+A021,S004,Data incompatible
+A022,S004,Event incompatible
+A023,S004,Auth incompatible
+A024,S004,Schema incompatible
+A025,S005,Unavailable
+A026,S005,API incompatible
+A027,S005,Data incompatible
+A028,S005,Event incompatible
+A029,S005,Auth incompatible
+A030,S005,Schema incompatible
+A031,S006,Unavailable
+A032,S006,API incompatible
+A033,S006,Data incompatible
+A034,S006,Event incompatible
+A035,S006,Auth incompatible
+A036,S006,Schema incompatible
+A037,S007,Unavailable
+A038,S007,API incompatible
+A039,S007,Data incompatible
+A040,S007,Event incompatible
+A041,S007,Auth incompatible
+A042,S007,Schema incompatible
+A043,S008,Unavailable
+A044,S008,API incompatible
+A045,S008,Data incompatible
+A046,S008,Event incompatible
+A047,S008,Auth incompatible
+A048,S008,Schema incompatible
+A049,S009,Unavailable
+A050,S009,API incompatible
+A051,S009,Data incompatible
+A052,S009,Event incompatible
+A053,S009,Auth incompatible
+A054,S009,Schema incompatible
+A055,S010,Unavailable
+A056,S010,API incompatible
+A057,S010,Data incompatible
+A058,S010,Event incompatible
+A059,S010,Auth incompatible
+A060,S010,Schema incompatible
+A061,S011,Unavailable
+A062,S011,API incompatible
+A063,S011,Data incompatible
+A064,S011,Event incompatible
+A065,S011,Auth incompatible
+A066,S011,Schema incompatible
+A067,S012,Unavailable
+A068,S012,API incompatible
+A069,S012,Data incompatible
+A070,S012,Event incompatible
+A071,S012,Auth incompatible
+A072,S012,Schema incompatible
+A073,S013,Unavailable
+A074,S013,API incompatible
+A075,S013,Data incompatible
+A076,S013,Event incompatible
+A077,S013,Auth incompatible
+A078,S013,Schema incompatible
+A079,S014,Unavailable
+A080,S014,API incompatible
+A081,S014,Data incompatible
+A082,S014,Event incompatible
+A083,S014,Auth incompatible
+A084,S014,Schema incompatible
+A085,S015,Unavailable
+A086,S015,API incompatible
+A087,S015,Data incompatible
+A088,S015,Event incompatible
+A089,S015,Auth incompatible
+A090,S015,Schema incompatible
+A091,S016,Unavailable
+A092,S016,API incompatible
+A093,S016,Data incompatible
+A094,S016,Event incompatible
+A095,S016,Auth incompatible
+A096,S016,Schema incompatible
+A097,S017,Unavailable
+A098,S017,API incompatible
+A099,S017,Data incompatible
+A100,S017,Event incompatible
+A101,S017,Auth incompatible
+A102,S017,Schema incompatible
+A103,S018,Unavailable
+A104,S018,API incompatible
+A105,S018,Data incompatible
+A106,S018,Event incompatible
+A107,S018,Auth incompatible
+A108,S018,Schema incompatible
+A109,S019,Unavailable
+A110,S019,API incompatible
+A111,S019,Data incompatible
+A112,S019,Event incompatible
+A113,S019,Auth incompatible
+A114,S019,Schema incompatible
+A115,S020,Unavailable
+A116,S020,API incompatible
+A117,S020,Data incompatible
+A118,S020,Event incompatible
+A119,S020,Auth incompatible
+A120,S020,Schema incompatible
+A121,S021,Unavailable
+A122,S021,API incompatible
+A123,S021,Data incompatible
+A124,S021,Event incompatible
+A125,S021,Auth incompatible
+A126,S021,Schema incompatible
+A127,S022,Unavailable
+A128,S022,API incompatible
+A129,S022,Data incompatible
+A130,S022,Event incompatible
+A131,S022,Auth incompatible
+A132,S022,Schema incompatible
+A133,S023,Unavailable
+A134,S023,API incompatible
+A135,S023,Data incompatible
+A136,S023,Event incompatible
+A137,S023,Auth incompatible
+A138,S023,Schema incompatible
+A139,S024,Unavailable
+A140,S024,API incompatible
+A141,S024,Data incompatible
+A142,S024,Event incompatible
+A143,S024,Auth incompatible
+A144,S024,Schema incompatible
+A145,S025,Unavailable
+A146,S025,API incompatible
+A147,S025,Data incompatible
+A148,S025,Event incompatible
+A149,S025,Auth incompatible
+A150,S025,Schema incompatible
+A151,S026,Unavailable
+A152,S026,API incompatible
+A153,S026,Data incompatible
+A154,S026,Event incompatible
+A155,S026,Auth incompatible
+A156,S026,Schema incompatible
+A157,S027,Unavailable
+A158,S027,API incompatible
+A159,S027,Data incompatible
+A160,S027,Event incompatible
+A161,S027,Auth incompatible
+A162,S027,Schema incompatible
+A163,S028,Unavailable
+A164,S028,API incompatible
+A165,S028,Data incompatible
+A166,S028,Event incompatible
+A167,S028,Auth incompatible
+A168,S028,Schema incompatible
+A169,S029,Unavailable
+A170,S029,API incompatible
+A171,S029,Data incompatible
+A172,S029,Event incompatible
+A173,S029,Auth incompatible
+A174,S029,Schema incompatible
+A175,S030,Unavailable
+A176,S030,API incompatible
+A177,S030,Data incompatible
+A178,S030,Event incompatible
+A179,S030,Auth incompatible
+A180,S030,Schema incompatible
+A181,S031,Unavailable
+A182,S031,API incompatible
+A183,S031,Data incompatible
+A184,S031,Event incompatible
+A185,S031,Auth incompatible
+A186,S031,Schema incompatible
+A187,S032,Unavailable
+A188,S032,API incompatible
+A189,S032,Data incompatible
+A190,S032,Event incompatible
+A191,S032,Auth incompatible
+A192,S032,Schema incompatible
+A193,S033,Unavailable
+A194,S033,API incompatible
+A195,S033,Data incompatible
+A196,S033,Event incompatible
+A197,S033,Auth incompatible
+A198,S033,Schema incompatible
+A199,S034,Unavailable
+A200,S034,API incompatible
+A201,S034,Data incompatible
+A202,S034,Event incompatible
+A203,S034,Auth incompatible
+A204,S034,Schema incompatible
+A205,S035,Unavailable
+A206,S035,API incompatible
+A207,S035,Data incompatible
+A208,S035,Event incompatible
+A209,S035,Auth incompatible
+A210,S035,Schema incompatible
+A211,S036,Unavailable
+A212,S036,API incompatible
+A213,S036,Data incompatible
+A214,S036,Event incompatible
+A215,S036,Auth incompatible
+A216,S036,Schema incompatible
+A217,S037,Unavailable
+A218,S037,API incompatible
+A219,S037,Data incompatible
+A220,S037,Event incompatible
+A221,S037,Auth incompatible
+A222,S037,Schema incompatible
+A223,S038,Unavailable
+A224,S038,API incompatible
+A225,S038,Data incompatible
+A226,S038,Event incompatible
+A227,S038,Auth incompatible
+A228,S038,Schema incompatible
+A229,S039,Unavailable
+A230,S039,API incompatible
+A231,S039,Data incompatible
+A232,S039,Event incompatible
+A233,S039,Auth incompatible
+A234,S039,Schema incompatible
+A235,S040,Unavailable
+A236,S040,API incompatible
+A237,S040,Data incompatible
+A238,S040,Event incompatible
+A239,S040,Auth incompatible
+A240,S040,Schema incompatible
+A241,S041,Unavailable
+A242,S041,API incompatible
+A243,S041,Data incompatible
+A244,S041,Event incompatible
+A245,S041,Auth incompatible
+A246,S041,Schema incompatible
+A247,S042,Unavailable
+A248,S042,API incompatible
+A249,S042,Data incompatible
+A250,S042,Event incompatible
+A251,S042,Auth incompatible
+A252,S042,Schema incompatible
+A253,S043,Unavailable
+A254,S043,API incompatible
+A255,S043,Data incompatible
+A256,S043,Event incompatible
+A257,S043,Auth incompatible
+A258,S043,Schema incompatible
+A259,S044,Unavailable
+A260,S044,API incompatible
+A261,S044,Data incompatible
+A262,S044,Event incompatible
+A263,S044,Auth incompatible
+A264,S044,Schema incompatible
+A265,S045,Unavailable
+A266,S045,API incompatible
+A267,S045,Data incompatible
+A268,S045,Event incompatible
+A269,S045,Auth incompatible
+A270,S045,Schema incompatible
+A271,S046,Unavailable
+A272,S046,API incompatible
+A273,S046,Data incompatible
+A274,S046,Event incompatible
+A275,S046,Auth incompatible
+A276,S046,Schema incompatible
+A277,S047,Unavailable
+A278,S047,API incompatible
+A279,S047,Data incompatible
+A280,S047,Event incompatible
+A281,S047,Auth incompatible
+A282,S047,Schema incompatible
+A283,S048,Unavailable
+A284,S048,API incompatible
+A285,S048,Data incompatible
+A286,S048,Event incompatible
+A287,S048,Auth incompatible
+A288,S048,Schema incompatible
+A289,S049,Unavailable
+A290,S049,API incompatible
+A291,S049,Data incompatible
+A292,S049,Event incompatible
+A293,S049,Auth incompatible
+A294,S049,Schema incompatible
+A295,S050,Unavailable
+A296,S050,API incompatible
+A297,S050,Data incompatible
+A298,S050,Event incompatible
+A299,S050,Auth incompatible
+A300,S050,Schema incompatible
+A301,S051,Unavailable
+A302,S051,API incompatible
+A303,S051,Data incompatible
+A304,S051,Event incompatible
+A305,S051,Auth incompatible
+A306,S051,Schema incompatible
+A307,S052,Unavailable
+A308,S052,API incompatible
+A309,S052,Data incompatible
+A310,S052,Event incompatible
+A311,S052,Auth incompatible
+A312,S052,Schema incompatible
+A313,S053,Unavailable
+A314,S053,API incompatible
+A315,S053,Data incompatible
+A316,S053,Event incompatible
+A317,S053,Auth incompatible
+A318,S053,Schema incompatible
+A319,S054,Unavailable
+A320,S054,API incompatible
+A321,S054,Data incompatible
+A322,S054,Event incompatible
+A323,S054,Auth incompatible
+A324,S054,Schema incompatible
+A325,S055,Unavailable
+A326,S055,API incompatible
+A327,S055,Data incompatible
+A328,S055,Event incompatible
+A329,S055,Auth incompatible
+A330,S055,Schema incompatible
+A331,S056,Unavailable
+A332,S056,API incompatible
+A333,S056,Data incompatible
+A334,S056,Event incompatible
+A335,S056,Auth incompatible
+A336,S056,Schema incompatible
+A337,S057,Unavailable
+A338,S057,API incompatible
+A339,S057,Data incompatible
+A340,S057,Event incompatible
+A341,S057,Auth incompatible
+A342,S057,Schema incompatible
+A343,S058,Unavailable
+A344,S058,API incompatible
+A345,S058,Data incompatible
+A346,S058,Event incompatible
+A347,S058,Auth incompatible
+A348,S058,Schema incompatible
+A349,S059,Unavailable
+A350,S059,API incompatible
+A351,S059,Data incompatible
+A352,S059,Event incompatible
+A353,S059,Auth incompatible
+A354,S059,Schema incompatible
+A355,S060,Unavailable
+A356,S060,API incompatible
+A357,S060,Data incompatible
+A358,S060,Event incompatible
+A359,S060,Auth incompatible
+A360,S060,Schema incompatible

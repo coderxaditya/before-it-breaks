@@ -26,9 +26,24 @@ export interface JuryInput {
 
 const expectedSchema = z.object({
   changeId: z.string().min(1),
-  componentId: z.string().regex(/^S\d{3}$/),
+  componentId: z.string().min(1),
   risk: z.enum(RISKS),
 });
+
+/**
+ * Reads an answer key: a sheet (or CSV) with change_id, component_id, risk. Returns null when
+ * the file has none. Used both for an Expected tab inside a jury file and for a separate key file.
+ */
+export function parseExpected(sheets: Sheets, problems: string[] = []): Map<string, Pair[]> | null {
+  if (findSheet(sheets, 'Expected') === undefined) return null;
+  const expected = new Map<string, Pair[]>();
+  for (const { changeId, componentId, risk } of parseSheet(sheets, 'Expected', expectedSchema, problems)) {
+    const list = expected.get(changeId) ?? [];
+    list.push({ componentId, risk });
+    expected.set(changeId, list);
+  }
+  return expected;
+}
 
 /**
  * Reads a held-out input file in the practice schema. Only a Changes sheet is required;
@@ -61,6 +76,9 @@ export function parseJuryInput(sheets: Sheets, bundled: Dataset): JuryInput {
     graphSource = 'input';
   }
 
+  // Ids are kept exactly as the file gives them (they are echoed back and scored). A change's
+  // component is matched to the graph ignoring case, so "s034" still finds "S034".
+  const idByLowerCase = new Map(dataset.components.map((c) => [c.id.toLowerCase(), c.id]));
   const skipped: string[] = [];
   const changes: ChangeRequest[] = [];
   const seen = new Set<string>();
@@ -70,18 +88,13 @@ export function parseJuryInput(sheets: Sheets, bundled: Dataset): JuryInput {
       continue;
     }
     seen.add(value.id);
-    changes.push(value);
+    changes.push({
+      ...value,
+      componentId: idByLowerCase.get(value.componentId.toLowerCase()) ?? value.componentId,
+    });
   }
 
-  let expected: Map<string, Pair[]> | null = null;
-  if (findSheet(sheets, 'Expected') !== undefined) {
-    expected = new Map();
-    for (const { changeId, componentId, risk } of parseSheet(sheets, 'Expected', expectedSchema, skipped)) {
-      const list = expected.get(changeId) ?? [];
-      list.push({ componentId, risk });
-      expected.set(changeId, list);
-    }
-  }
+  const expected = parseExpected(sheets, skipped);
 
   return { dataset: { ...dataset, changes }, graphSource, changes, skipped, expected };
 }

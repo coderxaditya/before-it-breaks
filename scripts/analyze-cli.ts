@@ -7,6 +7,7 @@ import {
   RESULT_HEADERS,
   WorkbookError,
   loadBundledDataset,
+  parseExpected,
   parseJuryInput,
   readSheets,
   toCsv,
@@ -39,7 +40,7 @@ async function main(): Promise<number> {
   const expected =
     values.expected === undefined
       ? input.expected
-      : parseJuryInput(readSheets(await readFile(resolve(values.expected))), bundled).expected;
+      : parseExpected(readSheets(await readFile(resolve(values.expected))));
 
   const graph = buildGraph(input.dataset);
   const outcomes = runBenchmark(graph, input.changes, { includeRoot: values['include-root'] });
@@ -63,6 +64,10 @@ async function main(): Promise<number> {
   for (const message of input.skipped) console.warn(`skipped: ${message}`);
   for (const o of outcomes) if (o.error !== null) console.warn(`error: ${o.change.id}: ${o.error}`);
 
+  if (values.expected !== undefined && expected === null) {
+    console.error('--expected file has no sheet with change_id, component_id, risk columns');
+    return 2;
+  }
   if (expected !== null) {
     const score = scoreBatch(outcomesToPairs(outcomes), expected);
     const f = (n: number) => n.toFixed(3);

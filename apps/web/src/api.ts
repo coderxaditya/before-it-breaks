@@ -60,6 +60,13 @@ export interface BenchmarkResponse {
   outcomes: ChangeOutcome[];
 }
 
+/** Revoking in the same tick can cancel the download in some browsers. */
+function revokeLater(url: string): void {
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
 /** A problem+json error from the API, kept whole so the UI can list every problem. */
 export class ApiError extends Error {
   constructor(
@@ -136,7 +143,7 @@ export async function downloadBenchmark(file: File, format: 'csv' | 'xlsx'): Pro
   link.href = url;
   link.download = `results.${format}`;
   link.click();
-  URL.revokeObjectURL(url);
+  revokeLater(url);
 }
 
 export function downloadJson(data: unknown, name: string): void {
@@ -147,5 +154,5 @@ export function downloadJson(data: unknown, name: string): void {
   link.href = url;
   link.download = name;
   link.click();
-  URL.revokeObjectURL(url);
+  revokeLater(url);
 }

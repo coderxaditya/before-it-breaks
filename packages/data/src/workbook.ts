@@ -119,7 +119,6 @@ const ENUM_FIELDS: Record<string, readonly string[]> = {
   urgency: URGENCIES,
   risk: RISKS,
 };
-const ID_FIELDS = new Set(['componentId', 'consumerId', 'providerId']);
 
 const loose = (value: string) => value.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
 
@@ -127,13 +126,16 @@ function normalizeHeader(header: string): string {
   return header.trim().toLowerCase().replace(/[\s-]+/g, '_');
 }
 
-function normalizeValue(field: string, value: unknown): unknown {
+// Fields that hold identifiers: a spreadsheet may store "1" as the number 1, so they are read as text.
+const TEXT_ID_FIELDS = new Set(['id', 'changeId', 'componentId', 'consumerId', 'providerId']);
+
+function normalizeValue(field: string, raw: unknown): unknown {
+  const value = TEXT_ID_FIELDS.has(field) && typeof raw === 'number' ? String(raw) : raw;
   if (typeof value !== 'string') return value;
   const text = value.trim();
   if (text === '') return undefined;
   const allowed = ENUM_FIELDS[field];
   if (allowed !== undefined) return allowed.find((v) => loose(v) === loose(text)) ?? text;
-  if (ID_FIELDS.has(field)) return text.toUpperCase();
   return text;
 }
 

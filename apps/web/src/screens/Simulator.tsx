@@ -260,6 +260,13 @@ export function Simulator({ graph }: { graph: GraphResponse }) {
   );
 }
 
+/** Direct = consumes the changed component through an exposed first-hop edge (R2). */
+function scopeLabel(r: ImpactResult): string {
+  if (r.depth === 1) return 'direct';
+  if (r.direct) return `direct · label via ${r.depth}-hop path`;
+  return `indirect · ${r.depth} hops`;
+}
+
 function Legend() {
   return (
     <div className="space-y-2 rounded-md border border-slate-200 p-3 text-xs text-slate-600">
@@ -383,9 +390,7 @@ function ResultsPanel({
                   <RiskBadge risk={r.risk} />
                   <span className="font-mono text-xs font-semibold">{r.componentId}</span>
                   <span className="truncate text-slate-600">{c?.name}</span>
-                  <span className="ml-auto text-xs text-slate-500">
-                    {r.depth === 1 ? 'direct' : `indirect · ${r.depth} hops`}
-                  </span>
+                  <span className="ml-auto text-xs text-slate-500">{scopeLabel(r)}</span>
                 </div>
                 <p className="mt-1.5 font-mono text-xs text-slate-700">{r.path.join(' → ')}</p>
                 {focusedId === r.componentId && (
@@ -563,7 +568,7 @@ function ResultsTable({ results, graph }: { results: ImpactResult[]; graph: Grap
               <td>
                 <RiskBadge risk={r.risk} />
               </td>
-              <td>{r.depth === 1 ? 'direct' : `indirect (${r.depth})`}</td>
+              <td>{scopeLabel(r)}</td>
               <td className="font-mono text-xs">{r.path.join(' → ')}</td>
               <td className="font-mono text-xs">{r.decidingEdgeId}</td>
             </tr>

@@ -70,8 +70,10 @@ export function planChange(
       .map((r) => r.componentId);
 
   const root = change.componentId;
-  const direct = exposed.filter((r) => r.depth === 1);
-  const highDirect = direct.filter((r) => r.risk === 'High');
+  // Every consumer of the broken contract needs contract tests, even if a stronger indirect
+  // path sets its label; fallback checks (M2) are for consumers whose own direct edge is hard.
+  const direct = exposed.filter((r) => r.direct);
+  const highDirect = exposed.filter((r) => r.depth === 1 && r.risk === 'High');
   const highIndirect = exposed.filter((r) => r.depth > 1 && r.risk === 'High');
   const degraded = exposed.filter((r) => r.risk === 'Degraded');
   const uncertain = exposed.filter((r) => r.risk === 'Uncertain');
@@ -81,12 +83,26 @@ export function planChange(
   const actions: PlanAction[] = [];
 
   if (exposed.length === 0) {
+    const declared = new Set(
+      graph.dependencies.filter((d) => d.providerId === root).map((d) => d.consumerId),
+    );
+    const undeclaredCallers = [...graph.telemetryByEdge.keys()]
+      .map((key) => key.split('>'))
+      .filter(
+        ([consumer, provider]) =>
+          provider === root && consumer !== undefined && !declared.has(consumer),
+      )
+      .map(([consumer]) => consumer ?? '')
+      .sort();
     actions.push({
       rule: 'M0',
       priority: 'verify',
       title: 'No declared consumer is exposed',
-      detail: `Nothing downstream of ${root} is reached under rules R1–R2. Still confirm there are no undeclared callers before rollout (telemetry shows none for this component's matching contracts).`,
-      componentIds: [],
+      detail:
+        undeclaredCallers.length === 0
+          ? `Nothing downstream of ${root} is reached under rules R1–R2, and telemetry shows no undeclared callers of ${root}.`
+          : `Nothing downstream of ${root} is reached under rules R1–R2, but telemetry shows calls from components with no declared dependency on it: ${undeclaredCallers.join(', ')}. Confirm them before rollout.`,
+      componentIds: undeclaredCallers,
     });
   }
 

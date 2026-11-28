@@ -4,7 +4,7 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 ## Metrics
 
-**Why there's no "practice F1":** the released workbook has no expected outputs, so a real F1 against the jury's key can't be measured before evaluation. Correctness is established three independent ways instead:
+**Why there's no "practice F1":** the released workbook has no expected outputs, so a real F1 against the jury's key can't be measured before evaluation. Correctness is established four independent ways instead:
 
 | Check                        | What it shows                                                                                                                                                                                | Result                                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -27,7 +27,7 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 
 **Speed** (Apple Silicon laptop, Node 26): all 36 practice changes in **0.22 ms** total. On synthetic graphs: 500 nodes / 1,500 edges in 6 ms per change, 2,000 nodes / 6,000 edges in **33 ms**. The search frontier is a binary heap, so a change costs O(E log E); before that change, re-sorting the frontier at every step took 1.5 s at 2,000 nodes.
 
-**Tests:** 122 Vitest tests (engine 88, data 16, API 18) plus 5 Playwright browser flows. Typecheck and lint run with zero warnings.
+**Tests:** 127 Vitest tests (engine 90, data 19, API 18) plus 5 Playwright browser flows. Typecheck and lint run with zero warnings.
 
 ## Normal scenarios
 
@@ -62,6 +62,8 @@ How we know the engine is right, how it behaves on bad input, and where it stops
 - **Telemetry is evidence only.** No rule uses it, so it never changes a label. It flags 33 Uncertain edges that do carry traffic, but it doesn't upgrade them.
 - **Simulation, not prediction (R6).** Labels describe exposure through declared dependencies of synthetic data, not real outage likelihood.
 - **Scale.** Fine for thousands of nodes (33 ms at 2,000). Each candidate copies its path (a short array), so very deep graphs would use more memory than storing parent pointers would.
+- **Hop-count ties.** The search settles each component at its strongest path and prefers fewer hops among the candidates it compares; on unusual graphs a longer equal-risk path could be shown. Labels are never affected. On the released graph the exhaustive check confirms every reported path is the shortest at its risk.
+- **Direct vs indirect.** A component is `direct` when it consumes the changed component through an exposed first-hop edge. In 8 of the 360 possible changes, a direct consumer's label comes from a stronger 2-hop path; it is reported as direct, with the label's path and both reasons.
 - **Alternate paths** are capped at 3 per component and only include paths found before the component was settled.
 
 ## Hand-traced practice changes

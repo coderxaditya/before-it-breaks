@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { buildGraph, runBenchmark } from '@bib/engine';
 import {
   loadBundledDataset,
+  parseExpected,
   parseJuryInput,
   readSheets,
   RESULT_HEADERS,
@@ -71,6 +72,36 @@ describe('parseJuryInput', () => {
     expect(input.expected?.get('H1')).toEqual([{ componentId: 'S002', risk: 'Degraded' }]);
     const [outcome] = runBenchmark(buildGraph(input.dataset), input.changes);
     expect(outcome?.results.map((r) => `${r.componentId}:${r.risk}`)).toEqual(['S002:Degraded']);
+  });
+
+  it('reads numeric ids as text', () => {
+    const input = parseJuryInput(csv('change_id,component_id,change_type\n7,S034,Unavailable\n'), bundled);
+    expect(input.changes[0]?.id).toBe('7');
+  });
+
+  it('keeps ids as given and matches a change to the graph ignoring case', () => {
+    const book = XLSX.utils.book_new();
+    const add = (name: string, rows: object[]) =>
+      XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), name);
+    const comp = (id: string) => ({ component_id: id, name: id, domain: 'Billing', type: 'API', criticality: 'Tier 1', version: 'v1', owner: 'T' });
+    add('Components', [comp('svc-a'), comp('svc-b')]);
+    add('Dependencies', [
+      { edge_id: 'E1', consumer_id: 'svc-b', provider_id: 'svc-a', contract_type: 'API', strength: 'Hard', evidence: 'Observed' },
+    ]);
+    add('Changes', [{ change_id: 'H1', component_id: 'SVC-A', change_type: 'Unavailable' }]);
+    const sheets = readSheets(new Uint8Array(XLSX.write(book, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer));
+    const input = parseJuryInput(sheets, bundled);
+    const [outcome] = runBenchmark(buildGraph(input.dataset), input.changes);
+    expect(outcome?.results.map((r) => `${r.componentId}:${r.risk}`)).toEqual(['svc-b:High']);
+  });
+
+  it('reads a key-only file as an answer key', () => {
+    const key = parseExpected(csv('change_id,component_id,risk\nCH036,S032,High\nCH036,S037,degraded\n'));
+    expect(key?.get('CH036')).toEqual([
+      { componentId: 'S032', risk: 'High' },
+      { componentId: 'S037', risk: 'Degraded' },
+    ]);
+    expect(parseExpected(csv('change_id,component_id,change_type\nJ1,S034,Unavailable\n'))).toBeNull();
   });
 
   it('rejects a non-spreadsheet binary', () => {

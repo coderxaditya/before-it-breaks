@@ -36,12 +36,16 @@ Three independent checks:
 1. Rule-by-rule unit tests on small synthetic graphs.
 2. Six practice changes traced by hand from the rule text (`docs/evaluation.md`).
 3. A second program, written separately in Python with a different algorithm (`scripts/reference/trace_reference.py`), agrees on **all 36 practice changes (90 pairs)**. A test enforces this.
+4. Exhaustive enumeration of every simple path for **every possible change** on the graph (360 changes, 768 pairs) finds zero label errors (`scripts/reference/brute_force_check.py`). The jury's unseen changes run on this graph, so every one of them is already covered.
 
 **How do cycles terminate?**
 Each service is settled once, at its strongest path. Path risk can only fall as a path grows, so once a service is settled no later path can beat it. A path also never revisits a service. Tested on a loop back to the root, a loop away from the root, a self-loop, and a 12-node graph where every node connects to every other. _Proof:_ `packages/engine/test/analyze.test.ts`.
 
 **Is the output deterministic?**
-Yes. The engine has no I/O, no clock and no randomness, and lint enforces that. Edges are processed in id order, and ties go to fewer hops, then edge ids. A test shuffles the input rows and gets identical output.
+Yes. The engine has no I/O, no clock and no randomness, and lint enforces that. Edges are processed in id order, and the search breaks ties deterministically (fewer hops, then edge ids). A test shuffles the input rows and gets identical output.
+
+**Direct or indirect: how do you decide?**
+Direct means the component consumes the changed component through an edge the change actually breaks (R2). If a direct consumer is reached more strongly through a longer path, R5 says the stronger path sets the label: we keep the label, still call it direct, and the reasons give both paths. Example: under S005 Unavailable, S003 consumes S005 through soft edge L006 (Degraded), but S005 → S002 → S003 is all hard, so S003 is High and still marked direct.
 
 **How fast is it?**
 All 36 practice changes take 0.22 ms in total. A synthetic 2,000-node graph takes 33 ms per change, because the search queue is a binary heap.
@@ -84,7 +88,7 @@ Only a Changes sheet is needed, found by tab name or by headers; CSV works too. 
 Input is validated with Zod, uploads are capped at 5 MB, errors never include stack traces, helmet sets the security headers, exported cells are protected against spreadsheet formula injection, and the UI never renders uploaded data as HTML.
 
 **Testing?**
-122 Vitest tests (engine, data parsing, API) and 5 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
+127 Vitest tests (engine, data parsing, API) and 5 Playwright browser flows. CI runs format, typecheck, lint, tests and the web build on every push.
 
 ## Limits and honesty
 

@@ -27,8 +27,13 @@ export interface PathEdge {
 export interface ImpactResult {
   componentId: string;
   risk: Risk;
-  /** Hops on the strongest path: 1 = direct consumer, more = indirect. 0 only for the root. */
+  /** Hops on the strongest path (the one that sets the label). 0 only for the root. */
   depth: number;
+  /**
+   * The component consumes the changed component through an exposed first-hop edge. It can be
+   * true with depth > 1: a direct consumer whose label comes from a stronger indirect path (R5).
+   */
+  direct: boolean;
   /** Strongest path, changed component first. */
   path: string[];
   pathEdges: PathEdge[];
@@ -99,10 +104,14 @@ export function analyzeChange(
 
   const settled = new Map<string, { best: Candidate; alternates: Candidate[] }>();
   const frontier = new MinHeap<Candidate>(compareCandidates);
+  // Exposed first-hop edges per direct consumer, so a direct consumer is reported as such even
+  // when a stronger indirect path sets its label.
+  const firstHop = new Map<string, Dependency[]>();
 
   for (const edge of graph.consumersOf.get(root) ?? []) {
     if (edge.consumerId === root) continue;
     if (!exposesAtFirstHop(change.changeType, edge.contractType)) continue;
+    firstHop.set(edge.consumerId, [...(firstHop.get(edge.consumerId) ?? []), edge]);
     frontier.push({
       node: edge.consumerId,
       risk: weakest(ROOT_RISK, edgeRisk(edge)),
@@ -134,7 +143,9 @@ export function analyzeChange(
 
   const results: ImpactResult[] = [];
   for (const { best, alternates } of settled.values()) {
-    results.push(explain(graph, root, change.changeType, best, alternates));
+    results.push(
+      explain(graph, root, change.changeType, best, alternates, firstHop.get(best.node) ?? []),
+    );
   }
   results.sort(
     (a, b) =>
@@ -148,6 +159,7 @@ export function analyzeChange(
       componentId: root,
       risk: ROOT_RISK,
       depth: 0,
+      direct: false,
       path: [root],
       pathEdges: [],
       alternatePaths: [],
@@ -164,6 +176,7 @@ function explain(
   changeType: ChangeRequest['changeType'],
   best: Candidate,
   alternates: Candidate[],
+  directEdges: Dependency[],
 ): ImpactResult {
   const pathEdges: PathEdge[] = best.edges.map((edge) => ({
     edgeId: edge.id,
@@ -193,11 +206,18 @@ function explain(
       ? `R5: weakest link on the strongest path is ${deciding?.id ?? 'n/a'} → ${best.risk}`
       : `R5: direct consumer, path risk ${best.risk}`,
   );
+  if (best.edges.length > 1 && directEdges.length > 0) {
+    const direct = directEdges.map((e) => `${e.id} (${edgeRisk(e)})`).join(', ');
+    reasons.push(
+      `R5: also a direct consumer via ${direct}; the stronger indirect path sets the label`,
+    );
+  }
 
   return {
     componentId: best.node,
     risk: best.risk,
     depth: best.edges.length,
+    direct: directEdges.length > 0,
     path: pathOf(root, best.edges),
     pathEdges,
     alternatePaths: alternates.map((c) => pathOf(root, c.edges)),
