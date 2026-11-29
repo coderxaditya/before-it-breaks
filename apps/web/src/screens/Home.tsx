@@ -337,7 +337,6 @@ function Footer({ onNavigate }: { onNavigate: (tab: Destination) => void }) {
         </div>
         <div className="space-y-3">
           <p className="text-ink-muted">Project</p>
-          <p className="text-ink-soft">INNOVEDAM 2026 · Track PS-04</p>
           <p className="text-ink-soft">Before It Breaks: change-impact analysis</p>
         </div>
         <div className="space-y-3">
